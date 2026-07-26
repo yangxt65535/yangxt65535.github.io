@@ -10,7 +10,6 @@
 | --- | --- |
 | `content/post/` | **文章存放处**（扁平放置，用 tags / categories 区分） |
 | `content/about/` | 关于我 |
-| `content/projects/` | 项目介绍预留 |
 | `content/archive/` | 归档页 |
 | `static/img/` | 头图、头像、配图 |
 
@@ -42,11 +41,10 @@ title: "文章标题"
 date: 2026-07-22T12:00:00+08:00
 draft: false
 tags: ["Hugo"]
-categories: ["技术笔记"]
 ---
 ```
 
-- `categories`：建议少而稳，如 `技术笔记` / `学习笔记`
+- `categories`：建议少而稳，如 `Note` / `学习笔记`
 - `tags`：可随时增减，无需预先登记
 - `draft: true` 时仅本地 `-D` 可见
 - 建议 `date` 带时区（如 `+08:00`），避免被当成未来文章而不发布

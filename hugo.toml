@@ -15,8 +15,11 @@ enableRobotsTXT = true
 [pagination]
   pagerSize = 10
 
+[frontmatter]
+  lastmod = ["date"]
+
 [outputs]
-  home = ["HTML", "RSS"]
+  home = ["HTML"]
 
 [module]
   [[module.imports]]
@@ -27,7 +30,6 @@ enableRobotsTXT = true
   SEOTitle = "yangxt65535 的博客"
   description = "技术笔记与学习记录"
   keyword = "yangxt65535, blog, Hugo, 技术笔记"
-  slogan = "施工中。。。"
   upstreamAttribution = true
 
   image_404 = "img/404-bg.jpg"
@@ -37,8 +39,8 @@ enableRobotsTXT = true
   page_view_counter = false
   algolia_search = false
 
-  sidebar_about_description = "Ciallo～(∠·ω< )⌒☆"
-  sidebar_avatar = "" 
+  sidebar_about_description = "我想留在大家身边，从过去，一同迈向明天"
+  sidebar_avatar = "img/avatar.webp"
 
   featured_tags = true
   featured_condition_size = 0
@@ -51,16 +53,16 @@ enableRobotsTXT = true
 
   artalk_enable = false
 
+  custom_css = ["css/custom-social.css"]
+
   [params.social]
-    rss = true
+    rss = false
     github = "https://github.com/yangxt65535"
+    gitcode = "https://gitcode.com/yangxt65535"
 
   [[params.additional_menus]]
     title = "ARCHIVE"
     href = "/archive/"
-  [[params.additional_menus]]
-    title = "PROJECTS"
-    href = "/projects/"
   [[params.additional_menus]]
     title = "ABOUT"
     href = "/about/"

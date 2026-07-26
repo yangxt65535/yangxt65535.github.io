@@ -1,14 +1,13 @@
 ---
-title: "volcano custom plugin 编辑安装指南"
-date: 2026-07-22T12:00:00+08:00
+title: "Volcano custom plugin 编辑安装指南"
+date: 2026-03-25T11:05:31+08:00
 draft: false
-tags: ["Volcano", "Kubernetes", "Scheduler"]
-categories: ["技术笔记"]
+tags: ["Volcano", "Kubernetes"]
 ---
 
-# volcano custom plugin 编辑安装指南
+# Volcano custom plugin 编辑安装指南
 
-volcano 支持接入自定义插件，需要根据特性方式编译暗转。
+Volcano 支持接入自定义插件，需要根据特性方式编译暗转。
 
 ## 下载源码
 
@@ -186,12 +185,12 @@ release-1.9分支的示例Dockerfile对vc-scheduler加载插件支持同样不�
 
 - vc-shceduler启动日志中可见插件加载的日志
 
-    ![image](https://hackmd.io/_uploads/HJQZGoirZl.png)
+    ![image](/figures/HJQZGoirZl.png)
 
     > 修正："Successfully loaded Scheduler conf, ..." 日志中的插件名称只和configmap的数据有关，和是否成功加载无关
 
     在每一个Volcano Session开启时，可以看到插件的OnSessionOpen日志
 
-    ![image](https://hackmd.io/_uploads/HkcN7jsS-x.png)
+    ![image](/figures/HkcN7jsS-x.png)
 
 

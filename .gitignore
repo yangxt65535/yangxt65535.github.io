@@ -1,6 +1,7 @@
 # Hugo
 /public/
 /resources/_gen/
+/_vendor/
 .hugo_build.lock
 
 # Local tooling / brainstorm

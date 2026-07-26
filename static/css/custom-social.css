@@ -1,0 +1,8 @@
+/* GitCode icon: center img inside FA stack */
+.social-gitcode {
+  display: flex !important;
+  align-items: center;
+  justify-content: center;
+  font-style: normal !important;
+  font-size: xx-small !important;
+}
