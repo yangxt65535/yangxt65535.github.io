@@ -1,5 +1,5 @@
 /* Dynamo 社区周报 - 固定样式（report.css）
- * 作为 static/reports/dynamo/ 下所有周报页面的唯一样式来源。
+ * 作为 static/dynamo/ 下所有周报页面与列表页的唯一样式来源。
  * 修改此文件即可全局更新样式；周报 HTML 不应内联样式。
  */
 :root {

@@ -1,6 +1,6 @@
 # Dynamo AI 社区周报索引
 # 每发布一期，在下方追加一条 [[reports]] 记录；week 使用 ISO 周格式，例如 2026-W23。
-# url 指向 static/reports/dynamo/<week>.html，构建后位于 /reports/dynamo/<week>.html。
+# url 指向 static/dynamo/<week>.html，构建后位于 /dynamo/<week>.html。
 #
 # [[reports]]
 # week = "2026-W23"
@@ -8,5 +8,5 @@
 # summary = "本周重要进展的一句话摘要。"
 # period = "2026-06-01 ~ 2026-06-07"
 # generated = "2026-06-08"
-# url = "/reports/dynamo/2026-W23.html"
+# url = "/dynamo/2026-W23.html"
 # status = "已发布"

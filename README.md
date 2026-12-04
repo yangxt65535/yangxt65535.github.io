@@ -11,10 +11,10 @@
 | `content/post/` | **文章存放处**（扁平放置，用 tags / categories 区分） |
 | `content/about/` | 关于我 |
 | `content/archive/` | 归档页 |
-| `content/reports/` | Dynamo 社区周报列表页 |
+| `content/dynamo/` | Dynamo 社区周报列表页（独立样式，不使用主题版面） |
 | `data/reports.toml` | 周报索引（每期一条记录） |
-| `static/reports/dynamo/` | 周报模板、样式与已发布周报 HTML |
-| `layouts/reports/` | 周报列表页模板 |
+| `static/dynamo/` | 周报模板、样式与已发布周报 HTML |
+| `layouts/dynamo/` | 周报列表页模板（独立完整页面） |
 | `static/img/` | 头图、头像、配图 |
 
 > Clean White 按 `Type: post` 收集首页文章，因此目录名必须是 `post`（不是 `posts`）。
@@ -57,13 +57,13 @@ tags: ["Hugo"]
 
 周报是“固定模板 + 固定样式 + 每期独立 HTML 页面”，由自动化任务（或人工）按提示词生成内容并填入模板。
 
-1. 打开并遵循提示词：`static/reports/dynamo/prompt.txt`（对应任务输入）。
-2. 复制模板 `static/reports/dynamo/report-template.html` 为 `static/reports/dynamo/YYYY-WW.html`（例如 `2026-W23.html`）。
+1. 打开并遵循提示词：`static/dynamo/prompt.txt`（对应任务输入）。
+2. 复制模板 `static/dynamo/report-template.html` 为 `static/dynamo/YYYY-WW.html`（例如 `2026-W23.html`）。
 3. 只替换模板中的 `{{...}}` 占位与示例条目，保留 HTML 结构和 class；不要改 `report.css`、不要内联样式。某栏目无进展时保留栏目并写“本周暂无重要进展”。
-4. 在 `data/reports.toml` 追加一条 `[[reports]]` 记录（`week/title/summary/period/generated/url/status`），`url` 填 `/reports/dynamo/YYYY-WW.html`。
-5. 本地执行 `hugo server`，检查 `/reports/` 列表和 `/reports/dynamo/YYYY-WW.html` 页面渲染正常后再提交。
+4. 在 `data/reports.toml` 追加一条 `[[reports]]` 记录（`week/title/summary/period/generated/url/status`），`url` 填 `/dynamo/YYYY-WW.html`。
+5. 本地执行 `hugo server`，检查 `/dynamo/` 列表和 `/dynamo/YYYY-WW.html` 页面渲染正常后再提交。
 
-> 约定：周报 HTML 是独立可打开的完整页面（不经过 Hugo Markdown 渲染），因此样式与结构由 `static/reports/dynamo/report.css` 和 `report-template.html` 统一控制；Hugo 仅负责 `/reports/` 列表页与站点导航入口。
+> 约定：周报 HTML 是独立可打开的完整页面（不经过 Hugo Markdown 渲染），因此样式与结构由 `static/dynamo/report.css` 和 `report-template.html` 统一控制；`/dynamo/` 列表页同样为独立完整页面（`layouts/dynamo/list.html`，不套用主题版面），只负责按 `data/reports.toml` 列出各期并复用同一套 `report.css`。站点导航 WEEKLY 指向 `/dynamo/`。
 
 ## 部署
 
