@@ -53,7 +53,7 @@ enableRobotsTXT = true
 
   artalk_enable = false
 
-  custom_css = ["css/custom-social.css"]
+  custom_css = ["css/custom-social.css", "css/reports.css"]
 
   [params.social]
     rss = false
@@ -66,6 +66,9 @@ enableRobotsTXT = true
   [[params.additional_menus]]
     title = "ABOUT"
     href = "/about/"
+  [[params.additional_menus]]
+    title = "WEEKLY"
+    href = "/reports"
 
 [markup]
   [markup.tableOfContents]
