@@ -66,6 +66,9 @@ enableRobotsTXT = true
   [[params.additional_menus]]
     title = "ABOUT"
     href = "/about/"
+  [[params.additional_menus]]
+    title = "WEEKLY"
+    href = "/dynamo/"
 
 [markup]
   [markup.tableOfContents]

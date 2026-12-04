@@ -1,0 +1,71 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  {{ with .Description }}<meta name="description" content="{{ . }}">{{ else }}<meta name="description" content="NVIDIA Dynamo AI 社区周报列表。">{{ end }}
+  <title>{{ .Title }}</title>
+  <link rel="stylesheet" href="{{ "dynamo/report.css" | relURL }}">
+</head>
+<body>
+  {{ $reports := slice }}
+  {{ with (index hugo.Data "reports") }}
+    {{ with .reports }}{{ $reports = . }}{{ end }}
+  {{ end }}
+
+  <header class="site-header">
+    <div class="container">
+      <div class="header-brand">NVIDIA Dynamo · AI 社区周报</div>
+      <h1>{{ .Title }}</h1>
+      <div class="header-meta">
+        <span><span class="label">期数：</span>{{ len $reports }} 期</span>
+        <span><span class="label">数据来源：</span>GitHub / NVIDIA Docs / 官方博客</span>
+      </div>
+    </div>
+  </header>
+
+  <div class="page-body">
+    <div class="container">
+      <main class="main">
+
+        {{ with .Content }}
+        <section class="summary-block">
+          {{ . }}
+        </section>
+        {{ end }}
+
+        <section class="section">
+          <h2>周报列表</h2>
+          {{ if $reports }}
+          <ul class="report-list">
+            {{ range sort $reports "week" "desc" }}
+            <li class="report-list-item">
+              <a class="report-list-link" href="{{ .url | relURL }}">
+                <div class="report-list-top">
+                  <span class="report-week">{{ .week }}</span>
+                  {{ with .status }}<span class="badge badge-merged">{{ . }}</span>{{ end }}
+                </div>
+                <span class="report-list-title">{{ .title }}</span>
+                {{ with .summary }}<span class="report-list-summary">{{ . }}</span>{{ end }}
+                <span class="report-list-meta">统计周期：{{ .period }}（UTC+8） · 生成日期：{{ .generated }}</span>
+              </a>
+            </li>
+            {{ end }}
+          </ul>
+          {{ else }}
+          <p class="empty-note">周报整理中，敬请期待。</p>
+          {{ end }}
+        </section>
+
+      </main>
+    </div>
+  </div>
+
+  <footer class="site-footer">
+    <div class="container footer-inner">
+      <p>Dynamo AI 社区周报列表</p>
+      <p>每期周报为独立页面，可单独打开。</p>
+    </div>
+  </footer>
+</body>
+</html>

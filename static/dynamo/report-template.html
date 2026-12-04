@@ -1,0 +1,215 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="description" content="NVIDIA Dynamo AI 社区周报：项目进展、代码更新、社区讨论与生态动态跟踪。">
+  <title>Dynamo AI 社区周报（YYYY-WW）</title>
+  <link rel="stylesheet" href="./report.css">
+</head>
+<body>
+  <!--
+    ============================================================
+    Dynamo AI 社区周报 - HTML 模板（固定结构 / 固定样式）
+    ============================================================
+    使用说明：
+    1. 复制本文件为新一期周报，例如 2026-W23.html，与 report.css 放在同一目录。
+    2. 只替换 {{...}} 占位内容和各 section 内的示例条目；不要改动标签结构、class 和 CSS。
+    3. 所有栏目必须保留。某栏目本周无进展时，保留栏目并写“本周暂无重要进展”。
+    4. 状态徽章使用：badge-merged / badge-open / badge-wip / badge-discuss / badge-closed。
+    5. 重要信息保留原始链接（GitHub Issue/PR/Release/官方文档/博客）。
+    6. 不要内联样式、不要引入外部脚本；最终交付为可独立打开的完整 HTML 文件。
+    7. 替换页眉中的统计周期、生成日期、数据来源后再发布。
+    ============================================================
+  -->
+
+  <header class="site-header">
+    <div class="container">
+      <div class="header-brand">NVIDIA Dynamo · AI 社区周报</div>
+      <h1>Dynamo AI 社区周报（{{YYYY-WW}}）</h1>
+      <div class="header-meta">
+        <span><span class="label">统计周期：</span>{{YYYY-MM-DD}} 00:00 ~ {{YYYY-MM-DD}} 23:59（UTC+8）</span>
+        <span><span class="label">生成日期：</span>{{YYYY-MM-DD}}</span>
+        <span><span class="label">数据来源：</span>GitHub / NVIDIA Docs / 官方博客</span>
+      </div>
+    </div>
+  </header>
+
+  <div class="page-body">
+    <div class="container layout">
+
+      <nav class="toc" aria-label="目录">
+        <h2 class="toc-title">目录</h2>
+        <ol>
+          <li><a href="#overview">本周进展概览</a></li>
+          <li><a href="#dev">重点开发进展</a></li>
+          <li><a href="#community">社区讨论与问题</a></li>
+          <li><a href="#ecosystem">技术与生态动态</a></li>
+          <li><a href="#watch">值得关注的后续事项</a></li>
+          <li><a href="#summary">本周总结</a></li>
+        </ol>
+      </nav>
+
+      <main class="main">
+
+        <!-- 1. 本周进展概览：3～5 条要点 -->
+        <section id="overview" class="summary-block">
+          <h2>1. 本周进展概览</h2>
+          <ul>
+            <li>{{要点 1：本周最重要的项目/功能进展，一句话说明意义。}}</li>
+            <li>{{要点 2：代码开发或版本发布的重要变化。}}</li>
+            <li>{{要点 3：社区活跃情况或值得关注的讨论。}}</li>
+            <li>{{要点 4（可选）：技术方向或生态动态。}}</li>
+            <li>{{要点 5（可选）：补充要点。}}</li>
+          </ul>
+        </section>
+
+        <!-- 2. 重点开发进展：3～8 项，每项使用一个 highlight-card -->
+        <section id="dev" class="section">
+          <h2>2. 重点开发进展</h2>
+          <p class="muted">本节整理本周最重要的 3～8 项开发进展，区分“已合并 / 开发中 / 待讨论”等状态。</p>
+
+          <article class="highlight-card">
+            <div class="highlight-head">
+              <h3 class="highlight-title">{{进展名称}}</h3>
+              <span class="badge badge-merged">已合并</span>
+            </div>
+            <dl class="dl">
+              <div class="dl-row">
+                <dt>具体内容</dt>
+                <dd>{{具体做了什么，说明改动范围与关键点。}}</dd>
+              </div>
+              <div class="dl-row">
+                <dt>当前状态</dt>
+                <dd>{{已合并 / 开发中 / 待讨论 / 已关闭；可补充时间或版本。}}</dd>
+              </div>
+              <div class="dl-row">
+                <dt>项目意义</dt>
+                <dd>{{对性能、稳定性、可用性、开发体验或路线图的实际影响。}}</dd>
+              </div>
+              <div class="dl-row">
+                <dt>来源链接</dt>
+                <dd><a href="{{https://github.com/ai-dynamo/dynamo/pull/xxxx}}" target="_blank" rel="noopener noreferrer">{{PR/Issue/Release 链接标题}}</a></dd>
+              </div>
+            </dl>
+          </article>
+
+          <article class="highlight-card">
+            <div class="highlight-head">
+              <h3 class="highlight-title">{{进展名称}}</h3>
+              <span class="badge badge-wip">开发中</span>
+            </div>
+            <dl class="dl">
+              <div class="dl-row">
+                <dt>具体内容</dt>
+                <dd>{{具体做了什么。}}</dd>
+              </div>
+              <div class="dl-row">
+                <dt>当前状态</dt>
+                <dd>{{当前状态。}}</dd>
+              </div>
+              <div class="dl-row">
+                <dt>项目意义</dt>
+                <dd>{{对项目的意义。}}</dd>
+              </div>
+              <div class="dl-row">
+                <dt>来源链接</dt>
+                <dd><a href="{{https://github.com/ai-dynamo/dynamo/issues/xxxx}}" target="_blank" rel="noopener noreferrer">{{链接标题}}</a></dd>
+              </div>
+            </dl>
+          </article>
+
+          <!-- 按需复制 highlight-card，建议 3～8 项；无进展时删除卡片并保留下方说明。 -->
+          <p class="empty-note" hidden>本周暂无重要进展。</p>
+        </section>
+
+        <!-- 3. 社区讨论与问题 -->
+        <section id="community" class="section">
+          <h2>3. 社区讨论与问题</h2>
+          <p class="muted">本节关注开发者遇到的问题、新需求、维护者回复与尚未解决的重要事项。</p>
+
+          <div class="topic">
+            <h3 class="topic-title">{{问题 / 讨论主题}}</h3>
+            <p><strong>问题/需求：</strong>{{开发者遇到的问题或提出的需求。}}</p>
+            <p><strong>讨论进展：</strong>{{社区讨论要点；维护者是否给出明确答复。}}</p>
+            <p><strong>当前结论：</strong>{{已答复 / 待解决 / 需复现 / 计划修复 / 暂无结论。}}</p>
+            <p class="meta-line">来源：<a href="{{https://github.com/ai-dynamo/dynamo/issues/xxxx}}" target="_blank" rel="noopener noreferrer">{{Issue/Discussion 链接}}</a></p>
+          </div>
+
+          <div class="topic">
+            <h3 class="topic-title">{{问题 / 讨论主题}}</h3>
+            <p><strong>问题/需求：</strong>{{描述。}}</p>
+            <p><strong>讨论进展：</strong>{{描述。}}</p>
+            <p><strong>当前结论：</strong>{{描述。}}</p>
+            <p class="meta-line">来源：<a href="{{https://github.com/ai-dynamo/dynamo/discussions/xxxx}}" target="_blank" rel="noopener noreferrer">{{链接}}</a></p>
+          </div>
+
+          <!-- 无进展时使用：删除 topic 并展示下方说明。 -->
+          <p class="empty-note" hidden>本周暂无重要进展。</p>
+        </section>
+
+        <!-- 4. 技术与生态动态 -->
+        <section id="ecosystem" class="section">
+          <h2>4. 技术与生态动态</h2>
+          <p class="muted">本节覆盖性能优化、推理框架集成、部署/GPU 调度，以及与 Dynamo 直接相关的外部生态动态。</p>
+
+          <div class="topic">
+            <h3 class="topic-title">{{技术 / 生态动态标题}}</h3>
+            <p><strong>动态内容：</strong>{{发生了什么。}}</p>
+            <p><strong>影响：</strong>{{对 Dynamo 用户、部署或生态的实际影响；无明显影响也可直接说明。}}</p>
+            <p class="meta-line">来源：<a href="{{https://...}}" target="_blank" rel="noopener noreferrer">{{官方文档 / 博客 / 第三方文章链接}}</a></p>
+          </div>
+
+          <div class="topic">
+            <h3 class="topic-title">{{技术 / 生态动态标题}}</h3>
+            <p><strong>动态内容：</strong>{{描述。}}</p>
+            <p><strong>影响：</strong>{{描述。}}</p>
+            <p class="meta-line">来源：<a href="{{https://...}}" target="_blank" rel="noopener noreferrer">{{链接}}</a></p>
+          </div>
+
+          <!-- 无进展时使用：删除 topic 并展示下方说明。 -->
+          <p class="empty-note" hidden>本周暂无重要进展。</p>
+        </section>
+
+        <!-- 5. 值得关注的后续事项：3～5 件 -->
+        <section id="watch" class="section">
+          <h2>5. 值得关注的后续事项</h2>
+          <ul class="watch-list">
+            <li>
+              <strong>{{后续事项 1}}</strong>：{{为什么值得继续跟踪，预计观察点是什么。}}
+              <span class="watch-tag">[{{PR/Issue/版本/计划}}]</span>
+              <a href="{{https://github.com/ai-dynamo/dynamo/pull/xxxx}}" target="_blank" rel="noopener noreferrer">链接</a>
+            </li>
+            <li>
+              <strong>{{后续事项 2}}</strong>：{{说明。}}
+              <span class="watch-tag">[{{标签}}]</span>
+              <a href="{{https://...}}" target="_blank" rel="noopener noreferrer">链接</a>
+            </li>
+            <li>
+              <strong>{{后续事项 3}}</strong>：{{说明。}}
+              <span class="watch-tag">[{{标签}}]</span>
+              <a href="{{https://...}}" target="_blank" rel="noopener noreferrer">链接</a>
+            </li>
+          </ul>
+          <!-- 无进展时使用：删除列表并展示下方说明。 -->
+          <p class="empty-note" hidden>本周暂无重要进展。</p>
+        </section>
+
+        <!-- 6. 本周总结：一段话 -->
+        <section id="summary" class="section">
+          <h2>6. 本周总结</h2>
+          <p>{{用一段话总结：Dynamo 当前整体发展状态、本周最值得关注的变化、项目下一阶段可能的重点方向。保持客观，避免夸大。}}</p>
+        </section>
+
+      </main>
+    </div>
+  </div>
+
+  <footer class="site-footer">
+    <div class="container footer-inner">
+      <p>Dynamo AI 社区周报 · 统计周期 {{YYYY-MM-DD}} ~ {{YYYY-MM-DD}}（UTC+8）</p>
+      <p>本报告基于公开信息整理，链接指向原始来源。</p>
+    </div>
+  </footer>
+</body>
+</html>
