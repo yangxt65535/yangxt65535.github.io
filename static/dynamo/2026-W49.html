@@ -1,0 +1,384 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="description" content="NVIDIA Dynamo AI 社区周报：项目进展、代码更新、社区讨论与生态动态跟踪。">
+  <title>Dynamo AI 社区周报（2026-W49）</title>
+  <link rel="stylesheet" href="./report.css">
+</head>
+<body>
+
+  <header class="site-header">
+    <div class="container">
+      <div class="header-brand">NVIDIA Dynamo · AI 社区周报</div>
+      <h1>Dynamo AI 社区周报（2026-W49）</h1>
+      <div class="header-meta">
+        <span><span class="label">统计周期：</span>2026-11-30 00:00 ~ 2026-12-06 23:59（UTC+8）</span>
+        <span><span class="label">生成日期：</span>2026-12-07</span>
+        <span><span class="label">数据来源：</span>GitHub / NVIDIA Docs / 官方博客</span>
+      </div>
+    </div>
+  </header>
+
+  <div class="page-body">
+    <div class="container layout">
+
+      <nav class="toc" aria-label="目录">
+        <h2 class="toc-title">目录</h2>
+        <ol>
+          <li><a href="#overview">本周进展概览</a></li>
+          <li><a href="#dev">重点开发进展</a></li>
+          <li><a href="#community">社区讨论与问题</a></li>
+          <li><a href="#ecosystem">技术与生态动态</a></li>
+          <li><a href="#watch">值得关注的后续事项</a></li>
+          <li><a href="#summary">本周总结</a></li>
+        </ol>
+      </nav>
+
+      <main class="main">
+
+        <!-- 1. 本周进展概览 -->
+        <section id="overview" class="summary-block">
+          <h2>1. 本周进展概览</h2>
+          <ul>
+            <li><strong>v1.7.1 补丁版本发布</strong>：修复超大上传的响应封帧、迁移指标与滚动更新期间的 prefill 容量问题，并新增 S3 LoRA 下载的 TLS 开关。</li>
+            <li><strong>1.8.0 分支切出，主线升至 1.9.0</strong>：Ergo 与 Qwen4-35B-A3B 两个实验性快照版本先行发布，标志着 1.8.0 进入开发周期。</li>
+            <li><strong>SGLang 集成升级到 v1.0.0</strong>：Dynamo 的 SGLang 后端从 0.5.23 跃升到 SGLang 正式 1.0，并附带兼容性修复。</li>
+            <li><strong>Anthropic Messages API 默认启用</strong>：<code>/v1/messages</code> 不再需要显式开关，对 Agent 类框架更友好。</li>
+            <li><strong>架构与可观测性持续加码</strong>：前端 host 统一接管模型目录与 drain，运行时 LoRA 激活，NVTX 请求级标注覆盖更多路径。</li>
+          </ul>
+        </section>
+
+        <!-- 2. 重点开发进展 -->
+        <section id="dev" class="section">
+          <h2>2. 重点开发进展</h2>
+          <p class="muted">本节整理本周最重要的开发进展，区分“已合并 / 开发中 / 待讨论”等状态。统计周期内约有 222 个 PR 合入，以下为其中有代表性的部分。</p>
+
+          <article class="highlight-card">
+            <div class="highlight-head">
+              <h3 class="highlight-title">Dynamo v1.7.1 补丁版本发布</h3>
+              <span class="badge badge-merged">已发布</span>
+            </div>
+            <dl class="dl">
+              <div class="dl-row">
+                <dt>具体内容</dt>
+                <dd>保留前端在途请求的 body 长度与 trailers，使超大音频上传返回可读的 HTTP 413 而非连接错误；修正迁移限流指标；操作符滚动更新时保留旧 prefill worker 直到新代可服务；新增 <code>DYN_LORA_S3_TLS_INSECURE</code> 选项；Nemotron 3.5 Super VL 认证配方切换到 1.7.1 企业镜像。</dd>
+              </div>
+              <div class="dl-row">
+                <dt>当前状态</dt>
+                <dd>已于 2026-12-04 发布，并配套 <code>v1.7.1.post1</code> 前端容器更新。</dd>
+              </div>
+              <div class="dl-row">
+                <dt>项目意义</dt>
+                <dd>修复了影响请求处理与滚动更新稳定性的实际缺陷，补齐企业用户关心的 S3 LoRA 自签证书场景，属可直接升级的维护版本。</dd>
+              </div>
+              <div class="dl-row">
+                <dt>来源链接</dt>
+                <dd><a href="https://github.com/ai-dynamo/dynamo/releases/tag/v1.7.1" target="_blank" rel="noopener noreferrer">Dynamo v1.7.1 Release Notes</a></dd>
+              </div>
+            </dl>
+          </article>
+
+          <article class="highlight-card">
+            <div class="highlight-head">
+              <h3 class="highlight-title">1.8.0 分支切出，主线版本升至 1.9.0</h3>
+              <span class="badge badge-wip">开发中</span>
+            </div>
+            <dl class="dl">
+              <div class="dl-row">
+                <dt>具体内容</dt>
+                <dd><code>release/1.8.0</code> 成为最新发布分支，<code>main</code> 从 1.8.0 升至 1.9.0；nightly wheel、crate 与 Helm chart 的版本随后跟进。操作符 chart 的 <code>appVersion</code> 按发布边界策略暂留，留待 1.9.0 分支切出前调整。</dd>
+              </div>
+              <div class="dl-row">
+                <dt>当前状态</dt>
+                <dd>版本切换已合并（#20054），1.8.0 正式版尚未发布。</dd>
+              </div>
+              <div class="dl-row">
+                <dt>项目意义</dt>
+                <dd>明确版本节奏：1.8.0 进入冻结与验证，主线转向 1.9.0，后续新特性将以 1.9 为主要落点。</dd>
+              </div>
+              <div class="dl-row">
+                <dt>来源链接</dt>
+                <dd><a href="https://github.com/ai-dynamo/dynamo/pull/20054" target="_blank" rel="noopener noreferrer">PR #20054 chore: bump version to 1.9.0 post 1.8.0 branch cut</a></dd>
+              </div>
+            </dl>
+          </article>
+
+          <article class="highlight-card">
+            <div class="highlight-head">
+              <h3 class="highlight-title">SGLang 集成升级至 v1.0.0</h3>
+              <span class="badge badge-merged">已合并</span>
+            </div>
+            <dl class="dl">
+              <div class="dl-row">
+                <dt>具体内容</dt>
+                <dd>容器运行时镜像切换到 <code>lmsysorg/sglang:v1.0.0-cu130</code>，兼容路径仍保留 0.5.23。因 SGLang 1.0.0 存在 <code>logging.config</code> 未导入的缺陷，Dynamo 在恰好 1.0.0 版本上跳过 <code>SGLANG_LOGGING_CONFIG_PATH</code> 作为临时规避；该修复随后已进入 SGLang 主分支。</dd>
+              </div>
+              <div class="dl-row">
+                <dt>当前状态</dt>
+                <dd>已合并（#19471），并已 cherry-pick 到 1.8.0 分支（#20154）。</dd>
+              </div>
+              <div class="dl-row">
+                <dt>项目意义</dt>
+                <dd>及时跟进上游首个正式大版本，保证 Dynamo 用户可用上 SGLang 1.0 的能力，同时以兼容层维持旧版本可用。</dd>
+              </div>
+              <div class="dl-row">
+                <dt>来源链接</dt>
+                <dd><a href="https://github.com/ai-dynamo/dynamo/pull/19471" target="_blank" rel="noopener noreferrer">PR #19471 chore(sglang): bump to 1.0.0</a></dd>
+              </div>
+            </dl>
+          </article>
+
+          <article class="highlight-card">
+            <div class="highlight-head">
+              <h3 class="highlight-title">Anthropic Messages API 默认启用</h3>
+              <span class="badge badge-merged">已合并</span>
+            </div>
+            <dl class="dl">
+              <div class="dl-row">
+                <dt>具体内容</dt>
+                <dd><code>/v1/messages</code> 与 <code>/v1/messages/count_tokens</code> 对聊天模型默认开启，不再依赖 <code>DYN_ENABLE_ANTHROPIC_API</code> / <code>--enable-anthropic-api</code>；原开关降级为仅告警的弃用空操作，并计划在 1.9 移除。模型发现会随 Chat Completions、Responses 一起激活 Messages。</dd>
+              </div>
+              <div class="dl-row">
+                <dt>当前状态</dt>
+                <dd>已合并（#20025）。</dd>
+              </div>
+              <div class="dl-row">
+                <dt>项目意义</dt>
+                <dd>降低接入 Claude 生态与 Agent 工具的配置成本，使 Dynamo 前端在 OpenAI 兼容之外提供更完整的协议覆盖。</dd>
+              </div>
+              <div class="dl-row">
+                <dt>来源链接</dt>
+                <dd><a href="https://github.com/ai-dynamo/dynamo/pull/20025" target="_blank" rel="noopener noreferrer">PR #20025 feat(frontend): enable Anthropic Messages API by default</a></dd>
+              </div>
+            </dl>
+          </article>
+
+          <article class="highlight-card">
+            <div class="highlight-head">
+              <h3 class="highlight-title">前端重构：host 统一拥有模型目录、系统路由与 drain</h3>
+              <span class="badge badge-merged">已合并</span>
+            </div>
+            <dl class="dl">
+              <div class="dl-row">
+                <dt>具体内容</dt>
+                <dd>把模型目录、model watcher、路由、LoRA 控制器、指标注册与两阶段 drain 上移到 <code>run_frontend_input</code> 主机层，HTTP、KServe gRPC、text 退化为纯传输输入。核心逻辑新增约 2300 行、删除约 1500 行，HTTP 客户端行为保持不变。</dd>
+              </div>
+              <div class="dl-row">
+                <dt>当前状态</dt>
+                <dd>已合并（#20045）。</dd>
+              </div>
+              <div class="dl-row">
+                <dt>项目意义</dt>
+                <dd>消除不同协议各自复制模型监听与生命周期的重复实现，让 gRPC/HTTP/text 共享一套核心，为后续协议扩展和一致的生命周期管理打基础。</dd>
+              </div>
+              <div class="dl-row">
+                <dt>来源链接</dt>
+                <dd><a href="https://github.com/ai-dynamo/dynamo/pull/20045" target="_blank" rel="noopener noreferrer">PR #20045 refactor(frontend): the frontend host owns the model catalog, system routes, and drain</a></dd>
+              </div>
+            </dl>
+          </article>
+
+          <article class="highlight-card">
+            <div class="highlight-head">
+              <h3 class="highlight-title">运行时 LoRA 请求激活与 vLLM 原地热切换</h3>
+              <span class="badge badge-merged">已合并</span>
+            </div>
+            <dl class="dl">
+              <div class="dl-row">
+                <dt>具体内容</dt>
+                <dd>启用面向 Rust 前端的运行时 LoRA 请求：通过已提交的模型目录解析 base，适配器来源保持不透明，并保留 WorkerSet 的加权路由与协议策略；将适配器需求计量迁到特性自有的 host lease。另在 vLLM 侧支持 <code>load_inplace</code> 原地热切换 LoRA。</dd>
+              </div>
+              <div class="dl-row">
+                <dt>当前状态</dt>
+                <dd>已合并（#17890、#19474）。</dd>
+              </div>
+              <div class="dl-row">
+                <dt>项目意义</dt>
+                <dd>补上多租户/定制模型在线服务的关键能力，减少重新加载模型的停机成本。</dd>
+              </div>
+              <div class="dl-row">
+                <dt>来源链接</dt>
+                <dd><a href="https://github.com/ai-dynamo/dynamo/pull/17890" target="_blank" rel="noopener noreferrer">PR #17890 feat(lora): activate runtime adapter requests</a></dd>
+              </div>
+            </dl>
+          </article>
+
+          <article class="highlight-card">
+            <div class="highlight-head">
+              <h3 class="highlight-title">操作符支持 DGD backendFramework 变更并加强准入校验</h3>
+              <span class="badge badge-merged">已合并</span>
+            </div>
+            <dl class="dl">
+              <div class="dl-row">
+                <dt>具体内容</dt>
+                <dd>准入阶段执行渲染器的 backend framework 解析，直接拒绝无法解析的 DGD/DCD；同时允许通过注解 <code>nvidia.com/enable-backend-framework-change: "true"</code> 显式选择变更 <code>spec.backendFramework</code>，默认仍为不可变。</dd>
+              </div>
+              <div class="dl-row">
+                <dt>当前状态</dt>
+                <dd>已合并（#20040，并已 cherry-pick 到 1.8.0）。</dd>
+              </div>
+              <div class="dl-row">
+                <dt>项目意义</dt>
+                <dd>把配置错误提前到准入期暴露，同时为确有需要的用户提供受控切换路径，提升 K8s 部署的可预期性。</dd>
+              </div>
+              <div class="dl-row">
+                <dt>来源链接</dt>
+                <dd><a href="https://github.com/ai-dynamo/dynamo/pull/20040" target="_blank" rel="noopener noreferrer">PR #20040 feat(operator): allow an opt-in backendFramework change on a DGD</a></dd>
+              </div>
+            </dl>
+          </article>
+
+          <article class="highlight-card">
+            <div class="highlight-head">
+              <h3 class="highlight-title">性能与可观测性：NVTX 全链路标注、健康检查与输出上限</h3>
+              <span class="badge badge-merged">已合并</span>
+            </div>
+            <dl class="dl">
+              <div class="dl-row">
+                <dt>具体内容</dt>
+                <dd>为 HTTP、预处理、vLLM 与 TensorRT-LLM handler 的 NVTX range 加上请求 key，并新增 <code>frontend.first_token</code> 时间点，便于用 nsys 拆分 TTFT 各阶段；修复开启健康检查金丝雀时，被取消请求不断重置计时器导致冻结引擎仍显示 200 的问题；新增可配置的输出 token 上限，统一约束 vLLM/SGLang/TRT-LLM。</dd>
+              </div>
+              <div class="dl-row">
+                <dt>当前状态</dt>
+                <dd>已合并（#19832、#20102、#16256 等）。</dd>
+              </div>
+              <div class="dl-row">
+                <dt>项目意义</dt>
+                <dd>提升线上故障定位与容量治理能力，同时以统一上限避免客户端绕过运维限制，兼顾性能分析与管理安全。</dd>
+              </div>
+              <div class="dl-row">
+                <dt>来源链接</dt>
+                <dd><a href="https://github.com/ai-dynamo/dynamo/pull/20102" target="_blank" rel="noopener noreferrer">PR #20102 fix(runtime): don't reset the health-check canary on cancelled requests</a></dd>
+              </div>
+            </dl>
+          </article>
+
+        </section>
+
+        <!-- 3. 社区讨论与问题 -->
+        <section id="community" class="section">
+          <h2>3. 社区讨论与问题</h2>
+          <p class="muted">本节关注开发者遇到的问题、新需求、维护者回复与尚未解决的重要事项。统计周期内新增约 115 个 Issue。</p>
+
+          <div class="topic">
+            <h3 class="topic-title">Roadmap：Shadow Engines 快速恢复与弹性（2027 Q1）</h3>
+            <p><strong>问题/需求：</strong>提出为运行中的 LLM 引擎配备预热 standby，实现秒级软件故障接管，并规划硬件故障容错与协同弹性扩缩。</p>
+            <p><strong>讨论进展：</strong>该 Issue 给出了分阶段路线图，并引用 NVIDIA 开发者博客中“秒级恢复推理容量”的基准结果，属于面向 2027 Q1 的方向性讨论。</p>
+            <p><strong>当前结论：</strong>待讨论/规划中，尚未进入实现阶段。</p>
+            <p class="meta-line">来源：<a href="https://github.com/ai-dynamo/dynamo/issues/19823" target="_blank" rel="noopener noreferrer">Issue #19823 [Roadmap] Shadow Engines for Fast Recovery and Elasticity</a></p>
+          </div>
+
+          <div class="topic">
+            <h3 class="topic-title">操作符缓存全集群 Secret 导致内存暴涨甚至 OOM</h3>
+            <p><strong>问题/需求：</strong>在包含大量较大 Secret 的集群上，操作符的镜像仓库凭据索引会监听并再次列出所有类型的 Secret；受影响测试中，5,000 个 100 KiB 的无关 Secret 即可让操作符在默认 2 GiB 限制下反复 OOM。</p>
+            <p><strong>讨论进展：</strong>提交者给出了复现路径与源码行号，指出按名称读取 MPI SSH key 等 Secret 时也会把整个范围的 Secret 内容缓存进内存。本周内这两个 Issue 尚未看到明确修复 PR。</p>
+            <p><strong>当前结论：</strong>待解决，建议关注后续是否改为仅按 registry 类型读取。</p>
+            <p class="meta-line">来源：<a href="https://github.com/ai-dynamo/dynamo/issues/19810" target="_blank" rel="noopener noreferrer">Issue #19810</a> · <a href="https://github.com/ai-dynamo/dynamo/issues/19811" target="_blank" rel="noopener noreferrer">Issue #19811</a></p>
+          </div>
+
+          <div class="topic">
+            <h3 class="topic-title">多模态 KV 路由系列缺口</h3>
+            <p><strong>问题/需求：</strong>社区集中提交了一组多模态 KV 路由问题：视频请求默认不参与 cache-aware 路由、EXIF 旋转图片的 token 计数、路由 prompt 与引擎 prompt 的起始 token 不一致、LLaVA/Phi-3 Vision/Llama 4 等模型覆盖等。</p>
+            <p><strong>讨论进展：</strong>部分子项（Llama 4 tile token、Phi-3/3.5 多 token 占位符、路由 prompt 起始 token）已随 PR 关闭，其余仍开放，端到端测试缺口也在跟踪中。</p>
+            <p><strong>当前结论：</strong>部分已修复，仍有多项待解决。</p>
+            <p class="meta-line">来源：<a href="https://github.com/ai-dynamo/dynamo/issues/19872" target="_blank" rel="noopener noreferrer">Issue #19872 及同组多模态路由 Issue</a></p>
+          </div>
+
+          <div class="topic">
+            <h3 class="topic-title">vLLM worker 在 asyncio 事件循环上做图像哈希/解码</h3>
+            <p><strong>问题/需求：</strong>当请求未提供图像标识时，vLLM worker 会在事件循环上对解码后的 RGB 像素做 blake3 哈希；<code>data:</code> URL 还会在循环上计算 SHA-256 并 base64 解码。并发多图对话时，这会阻塞该 worker 上的所有请求并压低吞吐。</p>
+            <p><strong>讨论进展：</strong>已有一组对应的修复 PR（如 #20089 “hash image UUIDs off the worker event loop”、#20123 “hash and decode inline images off the event loop”）提交并处于评审中。</p>
+            <p><strong>当前结论：</strong>修复进行中，待合入。</p>
+            <p class="meta-line">来源：<a href="https://github.com/ai-dynamo/dynamo/issues/20101" target="_blank" rel="noopener noreferrer">Issue #20101</a> · <a href="https://github.com/ai-dynamo/dynamo/issues/20122" target="_blank" rel="noopener noreferrer">Issue #20122</a></p>
+          </div>
+
+          <div class="topic">
+            <h3 class="topic-title">API 稳定性、版本与弃用政策提案</h3>
+            <p><strong>问题/需求：</strong>建议为仓库覆盖七类用户可见接口，统一划分 experimental / preview / stable 稳定性等级，定义不兼容变更与各等级版本规则，并对 stable 符号设定跨 train release 的弃用窗口。</p>
+            <p><strong>讨论进展：</strong>提案计划以 triaged 的 v1.9.0 基线建立 API 台账，v1.9.0 周期内先做告警，从 v2.0.0 起阻断。</p>
+            <p><strong>当前结论：</strong>待讨论，尚未形成最终政策。</p>
+            <p class="meta-line">来源：<a href="https://github.com/ai-dynamo/dynamo/issues/19797" target="_blank" rel="noopener noreferrer">Issue #19797 DEP: API Stability, Versioning, and Deprecation Policy</a></p>
+          </div>
+
+        </section>
+
+        <!-- 4. 技术与生态动态 -->
+        <section id="ecosystem" class="section">
+          <h2>4. 技术与生态动态</h2>
+          <p class="muted">本节覆盖性能优化、推理框架集成、部署/GPU 调度，以及与 Dynamo 直接相关的外部生态动态。</p>
+
+          <div class="topic">
+            <h3 class="topic-title">新模型支持扩展：Ergo 与 Qwen4-35B-A3B</h3>
+            <p><strong>动态内容：</strong>本周发布两个实验性快照：<code>v1.8.0-ergo-dev.1</code> 在 SGLang 后端支持纯文本 Ergo（<code>Amazon-FMR/Ergo-mxfp8</code>），覆盖 GB300/B200 的聚合与 1P1D 分离配方；<code>v1.8.0-qwen4-35B-dev.1</code> 在 vLLM 后端支持 Qwen4-35B-A3B（图文视频输入、推理、工具调用、结构化输出），并提供 B200 聚合配方。两者均明确标注“不建议生产使用”。</p>
+            <p><strong>影响：</strong>显示 1.8.0 周期把新模型适配作为重点，用户可提前评估，但需注意 API 与默认值仍可能变化。</p>
+            <p class="meta-line">来源：<a href="https://github.com/ai-dynamo/dynamo/releases/tag/v1.8.0-ergo-dev.1" target="_blank" rel="noopener noreferrer">v1.8.0-ergo-dev.1</a> · <a href="https://github.com/ai-dynamo/dynamo/releases/tag/v1.8.0-qwen4-35B-dev.1" target="_blank" rel="noopener noreferrer">v1.8.0-qwen4-35B-dev.1</a></p>
+          </div>
+
+          <div class="topic">
+            <h3 class="topic-title">生态依赖版本对齐</h3>
+            <p><strong>动态内容：</strong>本周同步升级了多个周边组件：AIPerf 从 0.13.0 升到 0.14.0，ModelExpress 升到 0.8.0，NIXL pin 统一到 1.5.2，TensorRT-LLM 同步到 v1.4.0rc5，并移除了未使用的 C bindings crate。</p>
+            <p><strong>影响：</strong>基准测试与模型加载链路跟随上游版本，减少版本漂移带来的兼容问题；对普通用户主要是稳定性与工具链一致性收益。</p>
+            <p class="meta-line">来源：<a href="https://github.com/ai-dynamo/dynamo/pull/20027" target="_blank" rel="noopener noreferrer">PR #20027 AIPerf 0.14.0</a> · <a href="https://github.com/ai-dynamo/dynamo/pull/18749" target="_blank" rel="noopener noreferrer">PR #18749 ModelExpress 0.8.0</a></p>
+          </div>
+
+          <div class="topic">
+            <h3 class="topic-title">官方社区活动日历自动刷新</h3>
+            <p><strong>动态内容：</strong>文档站点的社区活动组件 <code>docs/fern/components/events.generated.ts</code> 由自动化工作流从公开的 Dynamo Google Calendar 定期刷新并合入。</p>
+            <p><strong>影响：</strong>社区用户可在官方文档获取最新的活动与演讲安排；对项目本身是社区运营的例行维护，不涉及功能变更。</p>
+            <p class="meta-line">来源：<a href="https://github.com/ai-dynamo/dynamo/commit/612d6002" target="_blank" rel="noopener noreferrer">Commit 612d6002 docs: refresh community events</a></p>
+          </div>
+
+        </section>
+
+        <!-- 5. 值得关注的后续事项 -->
+        <section id="watch" class="section">
+          <h2>5. 值得关注的后续事项</h2>
+          <ul class="watch-list">
+            <li>
+              <strong>Dynamo 1.8.0 正式版发布</strong>：分支已切出，Ergo/Qwen4 实验快照先行，需关注正式版是否合入本周的 SGLang 1.0 与 Anthropic 默认启用等改动。
+              <span class="watch-tag">[版本]</span>
+              <a href="https://github.com/ai-dynamo/dynamo/pull/20054" target="_blank" rel="noopener noreferrer">链接</a>
+            </li>
+            <li>
+              <strong>Anthropic API 旧开关的移除</strong>：<code>DYN_ENABLE_ANTHROPIC_API</code> 等已标记 1.9 移除，使用这些开关的部署需提前清理配置。
+              <span class="watch-tag">[弃用计划]</span>
+              <a href="https://github.com/ai-dynamo/dynamo/pull/20025" target="_blank" rel="noopener noreferrer">链接</a>
+            </li>
+            <li>
+              <strong>多模态 event-loop 阻塞修复</strong>：跟踪 #20101/#20122 与修复 PR #20123/#20089 的合入，评估对多图并发吞吐的改善。
+              <span class="watch-tag">[性能 PR]</span>
+              <a href="https://github.com/ai-dynamo/dynamo/issues/20101" target="_blank" rel="noopener noreferrer">链接</a>
+            </li>
+            <li>
+              <strong>操作符 Secret 索引内存问题</strong>：若继续在大规模集群使用，需关注 #19810/#19811 是否改为按类型读取，避免 OOM。
+              <span class="watch-tag">[Issue]</span>
+              <a href="https://github.com/ai-dynamo/dynamo/issues/19810" target="_blank" rel="noopener noreferrer">链接</a>
+            </li>
+            <li>
+              <strong>API 稳定性政策落地</strong>：v1.9.0 周期内的 API 台账与告警机制是否按提案推进，将影响后续升级兼容性预期。
+              <span class="watch-tag">[政策]</span>
+              <a href="https://github.com/ai-dynamo/dynamo/issues/19797" target="_blank" rel="noopener noreferrer">链接</a>
+            </li>
+          </ul>
+        </section>
+
+        <!-- 6. 本周总结 -->
+        <section id="summary" class="section">
+          <h2>6. 本周总结</h2>
+          <p>本周 Dynamo 处于“维护版本发布 + 下一版本起跑”的叠加阶段：v1.7.1 修复了请求封帧、迁移指标与滚动更新等实际缺陷，同时 1.8.0 分支切出、主线升至 1.9.0，围绕 Ergo、Qwen4-35B-A3B 的模型适配以实验快照形式先行。工程侧，SGLang 集成跃升到 1.0、Anthropic Messages API 默认启用、前端 host 架构统一以及运行时 LoRA 与请求级 NVTX 标注，分别对应生态兼容、协议覆盖、可维护性与可观测性四条主线。社区讨论则集中在多模态路由、vLLM 事件循环阻塞与操作符内存等性能/稳定性问题，这些也是下一阶段值得持续跟踪的重点。</p>
+        </section>
+
+      </main>
+    </div>
+  </div>
+
+  <footer class="site-footer">
+    <div class="container footer-inner">
+      <p>Dynamo AI 社区周报 · 统计周期 2026-11-30 ~ 2026-12-06（UTC+8）</p>
+      <p>本报告基于公开信息整理，链接指向原始来源。</p>
+    </div>
+  </footer>
+</body>
+</html>
