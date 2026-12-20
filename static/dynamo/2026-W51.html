@@ -1,0 +1,330 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="description" content="NVIDIA Dynamo AI 社区周报：项目进展、代码更新、社区讨论与生态动态跟踪。">
+  <title>Dynamo AI 社区周报（2026-W51）</title>
+  <link rel="stylesheet" href="./report.css">
+</head>
+<body>
+
+  <header class="site-header">
+    <div class="container">
+      <div class="header-brand">NVIDIA Dynamo · AI 社区周报</div>
+      <h1>Dynamo AI 社区周报（2026-W51）</h1>
+      <div class="header-meta">
+        <span><span class="label">统计周期：</span>2026-12-14 00:00 ~ 2026-12-20 23:59（UTC+8）</span>
+        <span><span class="label">生成日期：</span>2026-12-21</span>
+        <span><span class="label">数据来源：</span>GitHub / NVIDIA Docs / 官方博客</span>
+      </div>
+    </div>
+  </header>
+
+  <div class="page-body">
+    <div class="container layout">
+
+      <nav class="toc" aria-label="目录">
+        <h2 class="toc-title">目录</h2>
+        <ol>
+          <li><a href="#overview">本周进展概览</a></li>
+          <li><a href="#dev">重点开发进展</a></li>
+          <li><a href="#community">社区讨论与问题</a></li>
+          <li><a href="#ecosystem">技术与生态动态</a></li>
+          <li><a href="#watch">值得关注的后续事项</a></li>
+          <li><a href="#summary">本周总结</a></li>
+        </ol>
+      </nav>
+
+      <main class="main">
+
+        <!-- 1. 本周进展概览 -->
+        <section id="overview" class="summary-block">
+          <h2>1. 本周进展概览</h2>
+          <ul>
+            <li><strong>Dynamo v1.8.0 正式发布（12 月 18 日）</strong>：距 v1.7.1.post1 共合入 746 个 PR、152 位贡献者；Sidecar 对 vLLM/SGLang/TensorRT-LLM 转正，Router 支持 CPU 内存前缀偏好，Planner 支持流量重放调参，DGDR v1beta2 不再需要启用开关，64 个 Rust crate 发布到 crates.io。</li>
+            <li><strong>后端基线全面升级</strong>：v1.8.0 切换到 vLLM v0.35.0、SGLang v1.0.0、TensorRT-LLM v1.4.0rc5；企业版新增 <code>sglang-runtime-enterprise</code> 认证镜像与五个认证 recipe。</li>
+            <li><strong>发布配套密集落地</strong>：v1.8.0 认证 recipe 更新合入、文档将 v1.8.0 提升为 current release，DeepSeek-V4.1-Flash GB300 sidecar recipe 进入目录。</li>
+            <li><strong>架构提案集中出现</strong>：DEP 治理流程、引擎集成“单一连接接口”、统一 KV/Hosted 路由路径等多个设计提案本周开题，其中引擎集成 DEP 收到 25 条详细评审意见。</li>
+            <li><strong>社区活跃度高</strong>：统计周期内约 198 个 PR 合入、新开 113 个 issue，外部贡献者持续提交 vLLM/SGLang/前端修复。</li>
+          </ul>
+        </section>
+
+        <!-- 2. 重点开发进展 -->
+        <section id="dev" class="section">
+          <h2>2. 重点开发进展</h2>
+          <p class="muted">本节整理本周最重要的开发进展，区分“已合并 / 开发中 / 待讨论”等状态。统计周期内约 198 个 PR 合入（含 release/1.8.0 分支 cherry-pick），以下为其中有代表性的部分。</p>
+
+          <article class="highlight-card">
+            <div class="highlight-head">
+              <h3 class="highlight-title">Dynamo v1.8.0 发布：Sidecar 转正与全线后端升级</h3>
+              <span class="badge badge-merged">已发布</span>
+            </div>
+            <dl class="dl">
+              <div class="dl-row">
+                <dt>具体内容</dt>
+                <dd>第 21 个功能版本。核心变化：Dynamo Sidecar 结束实验状态，可让 Dynamo 以引擎原生 API 侧挂运行未经修改的 vLLM/SGLang/TensorRT-LLM，保留原有启动命令并获得路由与分离部署能力；Triton Inference Server 支持 HTTP/gRPC 接入；Anthropic Messages API（<code>/v1/messages</code>）对 chat 模型默认开启；Router 可优先选择在 CPU 内存持有前缀的 worker；Planner 可重放录制的真实流量在线调优。后端基线升级为 vLLM 0.35.0（CUDA 13.2 / Python 3.14）、SGLang 1.0.0、TensorRT-LLM 1.4.0rc5；NVTX 请求键贯通前端、vLLM 与 TensorRT-LLM，OTLP 补齐 45 个缺失指标族。</dd>
+              </div>
+              <div class="dl-row">
+                <dt>当前状态</dt>
+                <dd>已发布（2026-12-18），release/1.8.0 分支随后持续合入 cherry-pick 修复。</dd>
+              </div>
+              <div class="dl-row">
+                <dt>项目意义</dt>
+                <dd>Sidecar 是“存量引擎不动代码接入 Dynamo”的主路径，转正意味着该模式进入生产可用区间；vLLM/SGLang 大版本基线对齐为后续功能解除兼容约束。</dd>
+              </div>
+              <div class="dl-row">
+                <dt>来源链接</dt>
+                <dd><a href="https://github.com/ai-dynamo/dynamo/releases/tag/v1.8.0" target="_blank" rel="noopener noreferrer">Release Dynamo v1.8.0</a></dd>
+              </div>
+            </dl>
+          </article>
+
+          <article class="highlight-card">
+            <div class="highlight-head">
+              <h3 class="highlight-title">v1.8.0 认证 recipe 与文档提升为 current release</h3>
+              <span class="badge badge-merged">已合并</span>
+            </div>
+            <dl class="dl">
+              <div class="dl-row">
+                <dt>具体内容</dt>
+                <dd>#21150 更新并新增 Dynamo 1.8.0 认证 recipe（企业版配套 Gemma 4 31B、GLM-5.3、GLM-5.3-Flash、Kimi-K3、Nemotron 3.5 Super VL 五个认证 recipe）；#21180 将官方文档的 v1.8.0 提升为 current release；#21178 补充 v1.7.1.post1、Model EA 构建与 NVSkills agent skills 文档；#21255 修复文档站跨链接时丢失版本与语言参数的问题。</dd>
+              </div>
+              <div class="dl-row">
+                <dt>当前状态</dt>
+                <dd>#21150、#21180、#21178、#21255 均已合并；认证 recipe 的清单与结果收尾 PR（#21241）仍在评审。</dd>
+              </div>
+              <div class="dl-row">
+                <dt>项目意义</dt>
+                <dd>版本发布与文档、认证部署方案同步到位，降低用户从 1.7.x 升级到 1.8.0 的成本。</dd>
+              </div>
+              <div class="dl-row">
+                <dt>来源链接</dt>
+                <dd><a href="https://github.com/ai-dynamo/dynamo/pull/21150" target="_blank" rel="noopener noreferrer">PR #21150 feat(recipes): update and add Dynamo 1.8.0 certified recipes</a></dd>
+              </div>
+            </dl>
+          </article>
+
+          <article class="highlight-card">
+            <div class="highlight-head">
+              <h3 class="highlight-title">Router：sticky min-load 按绑定会话数均衡</h3>
+              <span class="badge badge-merged">已合并</span>
+            </div>
+            <dl class="dl">
+              <div class="dl-row">
+                <dt>具体内容</dt>
+                <dd>#20924 为 <code>dynamo-sticky-min-load</code> 增加“按绑定会话数”的均衡模式，处理原 min-load 策略下长会话集中于少数 worker 的偏差；配套重构 #20886 把输出块哈希替换为可选的 token 请求输入；#20953 在协议层转发请求水位标记（request watermarking），为调度与审计提供更可靠的位置信号。</dd>
+              </div>
+              <div class="dl-row">
+                <dt>当前状态</dt>
+                <dd>#20924、#20886、#20953 均已合并到 main；对应特性请求 #20926 已关闭。</dd>
+              </div>
+              <div class="dl-row">
+                <dt>项目意义</dt>
+                <dd>会话亲和（sticky session）与最小负载两类策略此前的折中方案落地，长会话场景下的负载分布更均匀，是路由器公平性的补全。</dd>
+              </div>
+              <div class="dl-row">
+                <dt>来源链接</dt>
+                <dd><a href="https://github.com/ai-dynamo/dynamo/pull/20924" target="_blank" rel="noopener noreferrer">PR #20924 feat(router): balance sticky min-load sessions by bound session count</a></dd>
+              </div>
+            </dl>
+          </article>
+
+          <article class="highlight-card">
+            <div class="highlight-head">
+              <h3 class="highlight-title">Frontend：内联媒体去重与跨迁移共享</h3>
+              <span class="badge badge-merged">已合并</span>
+            </div>
+            <dl class="dl">
+              <div class="dl-row">
+                <dt>具体内容</dt>
+                <dd>多模态请求中同一张图片/视频的 base64 内联媒体此前按请求复制多份。#21145 停止每请求持有重复副本；#21161 让请求的多次迁移尝试共享同一份内联媒体，降低前端内存占用；#21134 将前端接受上限放宽到 64 MiB 请求（TCP 单次发送仍保持 32 MiB），并配套文档把超帧拒绝明确为 HTTP 413。</dd>
+              </div>
+              <div class="dl-row">
+                <dt>当前状态</dt>
+                <dd>#21145、#21161、#21134 均已合并；#21190 修复大视频单测编译。</dd>
+              </div>
+              <div class="dl-row">
+                <dt>项目意义</dt>
+                <dd>多模态请求的内存放大是多 worker 前端的实际痛点，去重与共享直接降低峰值内存；64 MiB 上限放宽覆盖大视频场景。</dd>
+              </div>
+              <div class="dl-row">
+                <dt>来源链接</dt>
+                <dd><a href="https://github.com/ai-dynamo/dynamo/pull/21161" target="_blank" rel="noopener noreferrer">PR #21161 perf(frontend): share inline media across a request's migration attempts</a></dd>
+              </div>
+            </dl>
+          </article>
+
+          <article class="highlight-card">
+            <div class="highlight-head">
+              <h3 class="highlight-title">Runtime：pipeline / planes / transport crate 拆分与 FrameEngine 重构</h3>
+              <span class="badge badge-merged">已合并</span>
+            </div>
+            <dl class="dl">
+              <div class="dl-row">
+                <dt>具体内容</dt>
+                <dd>#21053 将本地 pipeline 执行与网络协议从 dynamo-runtime 拆分为独立的 pipeline、planes、transport crate（对应拆分提案 #21072）；#21120 把 direct action session 泛化为通用 FrameEngine；#21121 从 OpenPI 中抽出 WebSocket 帧中继；#20899 修复 shutdown 时把正常关闭的 discovery source 误报为错误。</dd>
+              </div>
+              <div class="dl-row">
+                <dt>当前状态</dt>
+                <dd>#21053、#21120、#21121、#20899 均已合并。</dd>
+              </div>
+              <div class="dl-row">
+                <dt>项目意义</dt>
+                <dd>运行时按“本地执行 / 事件面 / 传输”职责分层，与 1.8 起 64 个 crate 发布到 crates.io 的方向一致，为外部引擎插件复用这些组件铺路。</dd>
+              </div>
+              <div class="dl-row">
+                <dt>来源链接</dt>
+                <dd><a href="https://github.com/ai-dynamo/dynamo/pull/21053" target="_blank" rel="noopener noreferrer">PR #21053 refactor(runtime): separate pipeline, planes and transport crates</a></dd>
+              </div>
+            </dl>
+          </article>
+
+          <article class="highlight-card">
+            <div class="highlight-head">
+              <h3 class="highlight-title">OpenEngine 通用后端插件（外部贡献）</h3>
+              <span class="badge badge-wip">开发中</span>
+            </div>
+            <dl class="dl">
+              <div class="dl-row">
+                <dt>具体内容</dt>
+                <dd>外部贡献者 app/linear-code 提出 #21228/#21229：通用 OpenEngine 后端插件，与 LPX、TensorRT-LLM 共享 OpenEngine 核心，并向路由器报告引擎能力（engine capability report）。这与 NVIDIA 内部同周开题的引擎集成 DEP #21063 方向一致。</dd>
+              </div>
+              <div class="dl-row">
+                <dt>当前状态</dt>
+                <dd>PR 开放评审中，尚未合并。</dd>
+              </div>
+              <div class="dl-row">
+                <dt>项目意义</dt>
+                <dd>验证了引擎插件架构对第三方开发者开放的目标：新增引擎不再要求修改 Dynamo 前端代码。</dd>
+              </div>
+              <div class="dl-row">
+                <dt>来源链接</dt>
+                <dd><a href="https://github.com/ai-dynamo/dynamo/pull/21229" target="_blank" rel="noopener noreferrer">PR #21229 feat(backends): add generic OpenEngine backend</a></dd>
+              </div>
+            </dl>
+          </article>
+        </section>
+
+        <!-- 3. 社区讨论与问题 -->
+        <section id="community" class="section">
+          <h2>3. 社区讨论与问题</h2>
+          <p class="muted">本节关注开发者遇到的问题、新需求、维护者回复与尚未解决的重要事项。</p>
+
+          <div class="topic">
+            <h3 class="topic-title">引擎集成 DEP：单一连接接口、三种接入点</h3>
+            <p><strong>问题/需求：</strong>NVIDIA 的 tanmayv25 提出设计提案 #21063：Dynamo 对推理引擎只保留一个“连接接口”，引擎作为远程服务由 Dynamo 内插件拨号；按引擎类型提供三个接入点——无服务层引擎走 OpenEngine 后端 SDK（只写一个后端类）、OpenAI 兼容引擎只写配置、原生服务层引擎写插件 crate。</p>
+            <p><strong>讨论进展：</strong>贡献者 jthomson04 给出 25 条详细评审意见，覆盖 KV 感知路由价值、direct 模式限制、sidecar 生命周期与 KVCR 冲突、KV 事件流失败恢复、异步任务的负载信号等，并建议把近 1500 行设计拆为“高层架构 + 组件级细化”分层评审。</p>
+            <p><strong>当前结论：</strong>待讨论，尚无维护者对评审意见的汇总回复。</p>
+            <p class="meta-line">来源：<a href="https://github.com/ai-dynamo/dynamo/issues/21063" target="_blank" rel="noopener noreferrer">Issue #21063 DEP: Engine integration</a></p>
+          </div>
+
+          <div class="topic">
+            <h3 class="topic-title">DEP 治理流程提案：公开优先的增强提案机制</h3>
+            <p><strong>问题/需求：</strong>dagil-nvidia 提出 #21050，建立统一的 Dynamo Enhancement Proposal（DEP）流程：提案在公开的社区 DEP 目录起草，用 <code>dep:*</code> 标签跟踪生命周期，以 Markdown 导出 PR 的不可变 git diff 作为批准依据，并退役旧的 ai-dynamo/enhancements 仓库。</p>
+            <p><strong>讨论进展：</strong>本周新开题，暂无评论；同周还有三个设计提案开题：统一 KV/Hosted 路由路径（#21071）、全局前端对接 PoolRelay（#21087）、KVCR 持久 sidecar 与本地 KV 状态（#20941）。</p>
+            <p><strong>当前结论：</strong>待讨论。</p>
+            <p class="meta-line">来源：<a href="https://github.com/ai-dynamo/dynamo/issues/21050" target="_blank" rel="noopener noreferrer">Issue #21050 DEP: Dynamo Enhancement Proposal (DEP) Process</a></p>
+          </div>
+
+          <div class="topic">
+            <h3 class="topic-title">多租户 Istio 部署下的 Runtime 与 Operator 缺口</h3>
+            <p><strong>问题/需求：</strong>sttts（Kubernetes 方向知名贡献者）开跟踪单 #20849，梳理在多租户 Istio 环境部署 Dynamo 时 Runtime 和 Operator 的能力缺口。</p>
+            <p><strong>讨论进展：</strong>跟踪性质 issue，本周尚无维护者回复；同周相关修复 #21233 修正多节点 worker 的 LeaderWorkerSet 名称中点号导致的问题。</p>
+            <p><strong>当前结论：</strong>待解决，缺口清单待维护者确认。</p>
+            <p class="meta-line">来源：<a href="https://github.com/ai-dynamo/dynamo/issues/20849" target="_blank" rel="noopener noreferrer">Issue #20849 [Tracking] Dynamo Runtime and Operator gaps for multi-tenant Istio deployments</a></p>
+          </div>
+
+          <div class="topic">
+            <h3 class="topic-title">Dashboard“请求成功率”在失败时仍显示 100%</h3>
+            <p><strong>问题/需求：</strong>sachin-prabhakar 报告 #20907：请求以 503 或响应超时失败时，Dynamo dashboard 的 "Request Success Rate" 仍保持 100%，无法反映真实失败。</p>
+            <p><strong>讨论进展：</strong>issue 开放中，暂无维护者答复。</p>
+            <p><strong>当前结论：</strong>待解决。</p>
+            <p class="meta-line">来源：<a href="https://github.com/ai-dynamo/dynamo/issues/20907" target="_blank" rel="noopener noreferrer">Issue #20907 [BUG]: Request Success Rate stays at 100% on 503/timeout</a></p>
+          </div>
+        </section>
+
+        <!-- 4. 技术与生态动态 -->
+        <section id="ecosystem" class="section">
+          <h2>4. 技术与生态动态</h2>
+          <p class="muted">本节覆盖性能优化、推理框架集成、部署/GPU 调度，以及与 Dynamo 直接相关的外部生态动态。</p>
+
+          <div class="topic">
+            <h3 class="topic-title">DeepSeek-V4.1-Flash GB300 sidecar recipe 进入目录</h3>
+            <p><strong>动态内容：</strong>发布周内合入三个相关 PR：vLLM 版（#20942）、SGLang 版（#20959）拆分式 sidecar recipe，以及 1.8.0 认证版（#20977）；Nemotron 3.5 Decision 服务 recipe（#20939）与 Inkling 2 Mini SGLang recipe（#20879）同期 cherry-pick，并发出对应模型标签 <code>v1.7.1-nemotron-3.5-decision-8b-post.1</code>（12-15）与 <code>v1.8.0-inkling-2-mini-dev.1</code>（12-14）。</p>
+            <p><strong>影响：</strong>GB300 级硬件上的分离式部署参考方案更完整，新模型跟进速度保持在一周以内。</p>
+            <p class="meta-line">来源：<a href="https://github.com/ai-dynamo/dynamo/pull/20959" target="_blank" rel="noopener noreferrer">PR #20959 feat(recipes): add DeepSeek-V4.1-Flash SGLang GB300 disaggregated sidecar recipe</a></p>
+          </div>
+
+          <div class="topic">
+            <h3 class="topic-title">RL 训练侧：按 GPU 类型划分 rollout 池</h3>
+            <p><strong>动态内容：</strong>#21219 增加按 GPU 类型划分 rollout 池的示例与指南，#21218 支持一次权重更新贯通两个 rollout 池（CPU 上验证），#20928 修复 verl GRPO 示例并明确前置条件。</p>
+            <p><strong>影响：</strong>Dynamo 从纯推理向 RL rollout 基础设施扩展的路线继续推进，异构 GPU 池的 rollout 调度有了官方参考实现。</p>
+            <p class="meta-line">来源：<a href="https://github.com/ai-dynamo/dynamo/pull/21219" target="_blank" rel="noopener noreferrer">PR #21219 docs(rl): example and guide for rollout pools per GPU type</a></p>
+          </div>
+
+          <div class="topic">
+            <h3 class="topic-title">非 CUDA 平台：SGLang XPU 镜像升级与 ROCm 容器需求</h3>
+            <p><strong>动态内容：</strong>#21224/#21226 把 SGLang XPU 镜像升级到 lmsysorg/sglang:v1.0.0-xpu；#20985 对齐 XPU/CPU vLLM 组件与 CUDA 侧 vLLM 0.35.0 版本；社区同时提出 vLLM/SGLang 运行时的 ROCm 容器构建需求（#21030）。</p>
+            <p><strong>影响：</strong>非 NVIDIA GPU 平台的官方支持面在扩大，但 ROCm 构建尚停留在需求阶段。</p>
+            <p class="meta-line">来源：<a href="https://github.com/ai-dynamo/dynamo/issues/21030" target="_blank" rel="noopener noreferrer">Issue #21030 [FEATURE]: ROCm container builds</a></p>
+          </div>
+
+          <div class="topic">
+            <h3 class="topic-title">外部生态：Spheron v1.7 全局路由部署指南</h3>
+            <p><strong>动态内容：</strong>rekpero 请求把 Spheron 的《NVIDIA Dynamo v1.7 Global Router、GlobalPlanner 与 Sidecar 部署指南》收录进官方 External publications 页面（#21142）；同期 #21220 为“模块化 sidecar 引擎”官方博客添加文档站摘要。</p>
+            <p><strong>影响：</strong>第三方平台开始在 Dynamo 全局路由/规划器上构建托管方案，说明 v1.7 引入的全局面能力已进入实际采用阶段。</p>
+            <p class="meta-line">来源：<a href="https://github.com/ai-dynamo/dynamo/issues/21142" target="_blank" rel="noopener noreferrer">Issue #21142 Feature the Spheron NVIDIA Dynamo v1.7 guide</a></p>
+          </div>
+        </section>
+
+        <!-- 5. 值得关注的后续事项 -->
+        <section id="watch" class="section">
+          <h2>5. 值得关注的后续事项</h2>
+          <ul class="watch-list">
+            <li>
+              <strong>v1.8.0 发布后的收尾</strong>：认证 recipe 的清单与结果收尾（#21241）仍在评审，release/1.8.0 分支 cherry-pick 是否产生 v1.8.0.post 版本值得跟踪。
+              <span class="watch-tag">[版本]</span>
+              <a href="https://github.com/ai-dynamo/dynamo/pull/21241" target="_blank" rel="noopener noreferrer">链接</a>
+            </li>
+            <li>
+              <strong>引擎集成 DEP 走向</strong>：#21063 已有 25 条高质量评审意见，维护者的取舍将决定后端接入层未来一年的形态；外部 OpenEngine 插件 PR（#21229）也在同一方向上。
+              <span class="watch-tag">[设计提案]</span>
+              <a href="https://github.com/ai-dynamo/dynamo/issues/21063" target="_blank" rel="noopener noreferrer">链接</a>
+            </li>
+            <li>
+              <strong>DEP 流程与路由路径统一</strong>：#21050（治理流程）、#21071（统一 KV/Hosted 路由路径）、#20941（KVCR 持久 sidecar）三个提案均待讨论，DEP 机制一旦确立将改变后续提案的评审方式。
+              <span class="watch-tag">[流程/设计]</span>
+              <a href="https://github.com/ai-dynamo/dynamo/issues/21071" target="_blank" rel="noopener noreferrer">链接</a>
+            </li>
+            <li>
+              <strong>Router 新能力 PR</strong>：开放的 #21247（最短预填优先的预填定价）、#21230（Rattle KV 索引后端）、#21225（选择策略读取池快照与自定义指标）下周可能合入。
+              <span class="watch-tag">[PR]</span>
+              <a href="https://github.com/ai-dynamo/dynamo/pull/21247" target="_blank" rel="noopener noreferrer">链接</a>
+            </li>
+            <li>
+              <strong>Responses API 对象存储</strong>：#21221/#21222/#21223 三连 PR 为 /v1/responses 增加对象存储与 previous_response_id 续会话能力，若合入将补齐 OpenAI Responses API 兼容面。
+              <span class="watch-tag">[功能]</span>
+              <a href="https://github.com/ai-dynamo/dynamo/pull/21222" target="_blank" rel="noopener noreferrer">链接</a>
+            </li>
+          </ul>
+        </section>
+
+        <!-- 6. 本周总结 -->
+        <section id="summary" class="section">
+          <h2>6. 本周总结</h2>
+          <p>Dynamo 本周迎来 v1.8.0 正式发布，是 Sidecar 转正、vLLM/SGLang 大版本基线对齐和 746 个 PR 的集中交付节点，项目进入“平台能力稳定、生态配套跟进”的阶段。与代码合并同样值得注意的是设计层活跃：引擎集成、路由路径统一、DEP 治理流程三个提案集中开题，其中引擎集成 DEP 收到的 25 条深度评审显示核心架构仍在被认真推敲。下一阶段的观察重点是 v1.8.x 的稳定性修复节奏、引擎接入接口提案的收敛，以及 RL rollout 与多租户（Istio/ROCm）等非传统场景的官方支持进度。</p>
+        </section>
+
+      </main>
+    </div>
+  </div>
+
+  <footer class="site-footer">
+    <div class="container footer-inner">
+      <p>Dynamo AI 社区周报 · 统计周期 2026-12-14 ~ 2026-12-20（UTC+8）</p>
+      <p>本报告基于公开信息整理，链接指向原始来源。</p>
+    </div>
+  </footer>
+</body>
+</html>

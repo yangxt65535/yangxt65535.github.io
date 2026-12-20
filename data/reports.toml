@@ -19,3 +19,12 @@ period = "2026-12-07 ~ 2026-12-13"
 generated = "2026-12-14"
 url = "/dynamo/2026-W50.html"
 status = "已发布"
+
+[[reports]]
+week = "2026-W51"
+title = "Dynamo AI 社区周报（2026-W51）"
+summary = "Dynamo v1.8.0 正式发布：Sidecar 转正、vLLM 0.35.0 / SGLang 1.0.0 / TensorRT-LLM 1.4.0rc5 基线升级、认证 recipe 与文档同步；引擎集成 DEP 收到 25 条深度评审；DeepSeek-V4.1-Flash GB300 sidecar recipe 与 RL rollout 分池指南合入。"
+period = "2026-12-14 ~ 2026-12-20"
+generated = "2026-12-21"
+url = "/dynamo/2026-W51.html"
+status = "已发布"
