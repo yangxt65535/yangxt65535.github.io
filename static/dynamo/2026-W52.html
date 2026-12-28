@@ -1,0 +1,388 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="description" content="NVIDIA Dynamo AI 社区周报：项目进展、代码更新、社区讨论与生态动态跟踪。">
+  <title>Dynamo AI 社区周报（2026-W52）</title>
+  <link rel="stylesheet" href="./report.css">
+</head>
+<body>
+  <header class="site-header">
+    <div class="container">
+      <div class="header-brand">NVIDIA Dynamo · AI 社区周报</div>
+      <h1>Dynamo AI 社区周报（2026-W52）</h1>
+      <div class="header-meta">
+        <span><span class="label">统计周期：</span>2026-12-21 00:00 ~ 2026-12-27 23:59（UTC+8）</span>
+        <span><span class="label">生成日期：</span>2026-12-28</span>
+        <span><span class="label">数据来源：</span>GitHub / NVIDIA Docs / 官方博客</span>
+      </div>
+    </div>
+  </header>
+
+  <div class="page-body">
+    <div class="container layout">
+
+      <nav class="toc" aria-label="目录">
+        <h2 class="toc-title">目录</h2>
+        <ol>
+          <li><a href="#overview">本周进展概览</a></li>
+          <li><a href="#dev">重点开发进展</a></li>
+          <li><a href="#community">社区讨论与问题</a></li>
+          <li><a href="#ecosystem">技术与生态动态</a></li>
+          <li><a href="#watch">值得关注的后续事项</a></li>
+        </ol>
+      </nav>
+
+      <main class="main">
+
+        <!-- 1. 本周进展概览 -->
+        <section id="overview" class="summary-block">
+          <h2>1. 本周进展概览</h2>
+          <p>Dynamo 于上周（12 月 18 日）发布 v1.8.0 后，本周进入发布后的消化期：没有新版本标签发布，主线工作集中在文档信息架构迁移、v1.8.0 升级回归保障、后端框架兼容窗口推进与稳定性修复。同时设计层保持活跃，Transport-only EPP、可插拔编码 worker 选择、Bazel 依赖驱动 CI 等提案相继开题，视频类多模态 serving 出现成体系的 draft 设计。社区热度维持高位：统计周期内向默认分支新开 180 个 PR（合入 16 个），新开 93 个 issue、关闭 32 个。下一阶段的观察重点是 1.8.x 修补节奏与 SGLang 1.9 窗口的验证结果。</p>
+          <ul>
+            <li><strong>SGLang 兼容窗口推进至 1.9</strong>：夜间兼容套件从 1.6 窗口升级到 1.9/1.8.0/1.7.1，配套的 N-2 窗口自动化 PR 已提交评审。</li>
+            <li><strong>Global Planner 稳定性修复合入</strong>：托管分配模式下优雅替换 worker 不再把控制器冻结在 recovery_required。</li>
+            <li><strong>前端流式性能优化合入</strong>：长回复的 token 前缀重复重建被消除，16K token 后处理耗时从 688ms 降到 79ms。</li>
+            <li><strong>视频多模态 serving 草案集中出现</strong>：/v1/videos 语义、vLLM-Omni / SGLang / TRT-LLM 视频 worker 与 sidecar 共 6 个 draft PR。</li>
+            <li><strong>DeepSeek-V4.1-Flash GB300 聚合 vLLM recipe 提交</strong>：并发 144 下实测 55.59 tok/s/user、TTFT 275.71ms，两项 p50 目标达标。</li>
+          </ul>
+        </section>
+
+        <!-- 2. 重点开发进展 -->
+        <section id="dev" class="section">
+          <h2>2. 重点开发进展</h2>
+          <p class="muted">本节整理本周最重要的 3～8 项开发进展，区分“已合并 / 开发中 / 待讨论”等状态。</p>
+
+          <article class="highlight-card">
+            <div class="highlight-head">
+              <h3 class="highlight-title">SGLang 兼容窗口推进至 1.9</h3>
+              <span class="badge badge-merged">已合并</span>
+            </div>
+            <dl class="dl">
+              <div class="dl-row">
+                <dt>具体内容</dt>
+                <dd><a href="https://github.com/ai-dynamo/dynamo/pull/20645" target="_blank" rel="noopener noreferrer">PR #20645</a> 将 SGLang 夜间兼容套件从 1.6 窗口推进到 1.9 窗口（1.9 与已发布的 1.8.0、1.7.1 组成测试组合），并在 GPU 测试排期前校验发布窗口与镜像清单；配套的 <a href="https://github.com/ai-dynamo/dynamo/pull/21351" target="_blank" rel="noopener noreferrer">#21351</a>（自动更新 N-2 窗口）与 <a href="https://github.com/ai-dynamo/dynamo/pull/21412" target="_blank" rel="noopener noreferrer">#21412</a>（校验已发布的 SGLang 版本）继续推进自动化。</dd>
+              </div>
+              <div class="dl-row">
+                <dt>当前状态</dt>
+                <dd>#20645 已合并（12 月 23 日）；#21351、#21412 开放评审中。</dd>
+              </div>
+              <div class="dl-row">
+                <dt>项目意义</dt>
+                <dd>SGLang 迭代节奏快，N-2 兼容窗口前移保证 Dynamo 主线与近两个已发布版本的可运行性，降低生产升级风险。</dd>
+              </div>
+              <div class="dl-row">
+                <dt>来源链接</dt>
+                <dd><a href="https://github.com/ai-dynamo/dynamo/pull/20645" target="_blank" rel="noopener noreferrer">PR #20645 test(deploy): advance the SGLang N-2 baseline to 1.9</a></dd>
+              </div>
+            </dl>
+          </article>
+
+          <article class="highlight-card">
+            <div class="highlight-head">
+              <h3 class="highlight-title">Global Planner：优雅替换 worker 时托管分配冻结修复</h3>
+              <span class="badge badge-merged">已合并</span>
+            </div>
+            <dl class="dl">
+              <div class="dl-row">
+                <dt>具体内容</dt>
+                <dd>托管分配（managed allocation）模式下，<code>kubectl delete pod</code>、排水或驱逐会触发 worker 替换，Global Planner 会冻结在 <code>recovery_required</code> 直至人工重启。<a href="https://github.com/ai-dynamo/dynamo/pull/21271" target="_blank" rel="noopener noreferrer">PR #21271</a> 把 terminating Pod 与替换 Pod 的重叠期按 README 语义视为“等待”而非外部漂移，核心修改仅约 12 行；同期 <a href="https://github.com/ai-dynamo/dynamo/pull/21069" target="_blank" rel="noopener noreferrer">#21069</a> 修复 PoolRelay 无法更新 discovery 注册的问题。</dd>
+              </div>
+              <div class="dl-row">
+                <dt>当前状态</dt>
+                <dd>#21271 已合并（12 月 23 日），关闭 12 月 21 日提交的 <a href="https://github.com/ai-dynamo/dynamo/issues/21270" target="_blank" rel="noopener noreferrer">issue #21270</a>；#21069 已合并。</dd>
+              </div>
+              <div class="dl-row">
+                <dt>项目意义</dt>
+                <dd>节点排水、驱逐等计划内运维操作不再造成控制面假死，托管分配向生产可用推进。</dd>
+              </div>
+              <div class="dl-row">
+                <dt>来源链接</dt>
+                <dd><a href="https://github.com/ai-dynamo/dynamo/pull/21271" target="_blank" rel="noopener noreferrer">PR #21271 fix(global-planner): keep managed allocation running through graceful worker replacement</a></dd>
+              </div>
+            </dl>
+          </article>
+
+          <article class="highlight-card">
+            <div class="highlight-head">
+              <h3 class="highlight-title">Frontend：流式响应 token 前缀重建性能优化</h3>
+              <span class="badge badge-merged">已合并</span>
+            </div>
+            <dl class="dl">
+              <div class="dl-row">
+                <dt>具体内容</dt>
+                <dd>Python vLLM chat processor 此前在每个流式 chunk 都复制累积 token ID，DeepSeek R1 类解析器还会反复扫描历史，长回复 CPU 开销陡增。<a href="https://github.com/ai-dynamo/dynamo/pull/21288" target="_blank" rel="noopener noreferrer">PR #21288</a> 改为跨快照共享 append-only token 存储并索引成员关系。作者数据：16,384 token 后处理 688.34ms → 78.78ms，8,192 token 前缀扩展 122.68ms → 2.24ms。</dd>
+              </div>
+              <div class="dl-row">
+                <dt>当前状态</dt>
+                <dd>#21288 已合并；后续 <a href="https://github.com/ai-dynamo/dynamo/pull/21463" target="_blank" rel="noopener noreferrer">#21463</a>（StreamingPostProcessor 的二次增长问题）评审中。</dd>
+              </div>
+              <div class="dl-row">
+                <dt>项目意义</dt>
+                <dd>长输出与推理型模型的流式转发成本大幅下降，直接改善高并发下的前端吞吐。</dd>
+              </div>
+              <div class="dl-row">
+                <dt>来源链接</dt>
+                <dd><a href="https://github.com/ai-dynamo/dynamo/pull/21288" target="_blank" rel="noopener noreferrer">PR #21288 perf(frontend): avoid rebuilding token-id prefix on every streaming chunk</a></dd>
+              </div>
+            </dl>
+          </article>
+
+          <article class="highlight-card">
+            <div class="highlight-head">
+              <h3 class="highlight-title">v1.8.0 文档信息架构迁移与升级回归基线</h3>
+              <span class="badge badge-merged">已合并</span>
+            </div>
+            <dl class="dl">
+              <div class="dl-row">
+                <dt>具体内容</dt>
+                <dd><a href="https://github.com/ai-dynamo/dynamo/pull/21265" target="_blank" rel="noopener noreferrer">#21265</a> 将 v1.8.0 文档快照对齐 9-tab 导航信息架构，<a href="https://github.com/ai-dynamo/dynamo/pull/21266" target="_blank" rel="noopener noreferrer">#21266</a> 补齐迁移重定向，<a href="https://github.com/ai-dynamo/dynamo/pull/21324" target="_blank" rel="noopener noreferrer">#21324</a> 修复 Fern Astro 渲染器下的首页 hero 布局；<a href="https://github.com/ai-dynamo/dynamo/pull/21322" target="_blank" rel="noopener noreferrer">#21322</a> 为 operator 捕获已发布 1.8 版本的升级测试 fixtures。</dd>
+              </div>
+              <div class="dl-row">
+                <dt>当前状态</dt>
+                <dd>四个 PR 均已合并。</dd>
+              </div>
+              <div class="dl-row">
+                <dt>项目意义</dt>
+                <dd>发布后的文档站改造与升级回归保障同步到位，用户从 1.7.x 升级的路径更稳。</dd>
+              </div>
+              <div class="dl-row">
+                <dt>来源链接</dt>
+                <dd><a href="https://github.com/ai-dynamo/dynamo/pull/21322" target="_blank" rel="noopener noreferrer">PR #21322 test(operator): capture released 1.8 upgrade fixtures</a></dd>
+              </div>
+            </dl>
+          </article>
+
+          <article class="highlight-card">
+            <div class="highlight-head">
+              <h3 class="highlight-title">vLLM 0.35 兼容与错误分类修复</h3>
+              <span class="badge badge-merged">已合并</span>
+            </div>
+            <dl class="dl">
+              <div class="dl-row">
+                <dt>具体内容</dt>
+                <dd><a href="https://github.com/ai-dynamo/dynamo/pull/21292" target="_blank" rel="noopener noreferrer">PR #21292</a> 识别 vLLM 0.35 多图请求的 cache-miss 报错（关闭 <a href="https://github.com/ai-dynamo/dynamo/issues/21291" target="_blank" rel="noopener noreferrer">issue #21291</a>）；<a href="https://github.com/ai-dynamo/dynamo/pull/20715" target="_blank" rel="noopener noreferrer">#20715</a> 按 worker 分类 vLLM busy / faulted 错误，并在错误日志中保留请求上下文。</dd>
+              </div>
+              <div class="dl-row">
+                <dt>当前状态</dt>
+                <dd>均已合并。</dd>
+              </div>
+              <div class="dl-row">
+                <dt>项目意义</dt>
+                <dd>v1.8.0 基线升级到 vLLM 0.35.0 之后的第一批实际兼容问题得到收敛，故障定位信息更完整。</dd>
+              </div>
+              <div class="dl-row">
+                <dt>来源链接</dt>
+                <dd><a href="https://github.com/ai-dynamo/dynamo/pull/21292" target="_blank" rel="noopener noreferrer">PR #21292 fix(vllm): recognize vLLM 0.35 multi-item image cache-miss errors</a></dd>
+              </div>
+            </dl>
+          </article>
+
+          <article class="highlight-card">
+            <div class="highlight-head">
+              <h3 class="highlight-title">Operator：Grove 原位更新 runtime sidecar</h3>
+              <span class="badge badge-wip">开发中</span>
+            </div>
+            <dl class="dl">
+              <div class="dl-row">
+                <dt>具体内容</dt>
+                <dd>目前 runtime-only 修复也会触发 worker 替换与模型重载。<a href="https://github.com/ai-dynamo/dynamo/pull/21304" target="_blank" rel="noopener noreferrer">PR #21304</a> 的原型在保留现有 worker 世代的同时，为新 Pod 暂存兼容镜像摘要，由运维配合 Grove 控制器逐个授权已排空 Pod 的更新；首个实现面向副本化单节点聚合 worker，依赖 Grove 侧 PR #1107 的 <code>in-place-sidecar-update</code> 能力。</dd>
+              </div>
+              <div class="dl-row">
+                <dt>当前状态</dt>
+                <dd>开发中（开放 PR，源自 <a href="https://github.com/ai-dynamo/dynamo/issues/21303" target="_blank" rel="noopener noreferrer">issue #21303</a>）。</dd>
+              </div>
+              <div class="dl-row">
+                <dt>项目意义</dt>
+                <dd>若落地，Dynamo 自身组件的升级不再牵连推理引擎重启，是多节点生产运维的关键能力。</dd>
+              </div>
+              <div class="dl-row">
+                <dt>来源链接</dt>
+                <dd><a href="https://github.com/ai-dynamo/dynamo/pull/21304" target="_blank" rel="noopener noreferrer">PR #21304 feat(operator): stage in-place runtime sidecar updates with Grove</a></dd>
+              </div>
+            </dl>
+          </article>
+
+          <article class="highlight-card">
+            <div class="highlight-head">
+              <h3 class="highlight-title">DEP：Transport-only EPP</h3>
+              <span class="badge badge-discuss">待讨论</span>
+            </div>
+            <dl class="dl">
+              <div class="dl-row">
+                <dt>具体内容</dt>
+                <dd><a href="https://github.com/ai-dynamo/dynamo/issues/21317" target="_blank" rel="noopener noreferrer">issue #21317</a>（轻量 DEP）提出保持单一 Frontend 拓扑：原生传输为默认，可选经内部 Gateway 以 gRPC 直达 worker；EPP 保留在 Frontend、通过请求头返回选定端点，可选字节级回显，省去 direct 模式下的 Frontend sidecar。<a href="https://github.com/ai-dynamo/dynamo/pull/21326" target="_blank" rel="noopener noreferrer">#21326</a> 已有 worker dispatch 草案。</dd>
+              </div>
+              <div class="dl-row">
+                <dt>当前状态</dt>
+                <dd>提案讨论中，draft PR 待评审。</dd>
+              </div>
+              <div class="dl-row">
+                <dt>项目意义</dt>
+                <dd>削减 Envoy 网关部署路径中的组件与数据拷贝，是 serving 数据面简化方向的明确信号。</dd>
+              </div>
+              <div class="dl-row">
+                <dt>来源链接</dt>
+                <dd><a href="https://github.com/ai-dynamo/dynamo/issues/21317" target="_blank" rel="noopener noreferrer">Issue #21317 DEP (light): Transport Only EPP</a></dd>
+              </div>
+            </dl>
+          </article>
+
+          <article class="highlight-card">
+            <div class="highlight-head">
+              <h3 class="highlight-title">DEP：可插拔编码 worker 选择</h3>
+              <span class="badge badge-wip">开发中</span>
+            </div>
+            <dl class="dl">
+              <div class="dl-row">
+                <dt>具体内容</dt>
+                <dd><a href="https://github.com/ai-dynamo/dynamo/issues/21286" target="_blank" rel="noopener noreferrer">issue #21286</a> 提出让 Rust Frontend 的多模态 hop 真正使用 <code>worker_selection.encode</code> 策略（此前固定 round-robin），保持 Encode 先于 Prefill，并预留负载信号扩展。<a href="https://github.com/ai-dynamo/dynamo/pull/21289" target="_blank" rel="noopener noreferrer">#21289</a> 实现基础 picker，draft <a href="https://github.com/ai-dynamo/dynamo/pull/21336" target="_blank" rel="noopener noreferrer">#21336</a> 继续把媒体负载暴露给专用编码器选择。</dd>
+              </div>
+              <div class="dl-row">
+                <dt>当前状态</dt>
+                <dd>#21289 评审中，#21336 为草案。</dd>
+              </div>
+              <div class="dl-row">
+                <dt>项目意义</dt>
+                <dd>多模态编码算力可独立调度，为 encoder / decoder 分离部署铺路。</dd>
+              </div>
+              <div class="dl-row">
+                <dt>来源链接</dt>
+                <dd><a href="https://github.com/ai-dynamo/dynamo/issues/21286" target="_blank" rel="noopener noreferrer">Issue #21286 DEP: Pluggable encoder worker selection in the Rust frontend</a></dd>
+              </div>
+            </dl>
+          </article>
+
+          <p class="empty-note" hidden>本周暂无重要进展。</p>
+        </section>
+
+        <!-- 3. 社区讨论与问题 -->
+        <section id="community" class="section">
+          <h2>3. 社区讨论与问题</h2>
+          <p class="muted">统计周期内向默认分支新开 180 个 PR（合入 16 个），新开 93 个 issue、关闭 32 个。以下为代表性讨论。</p>
+
+          <div class="topic">
+            <h3 class="topic-title">vLLM 0.35 集成问题集中出现</h3>
+            <p><strong>问题/需求：</strong>Elastic EP 扩缩容后不更新对外 DP 区间，粘性会话可能命中已移除的 rank（<a href="https://github.com/ai-dynamo/dynamo/issues/21505" target="_blank" rel="noopener noreferrer">#21505</a>）；Qwen-VL 图像在 P/D decode 引擎上崩溃（<a href="https://github.com/ai-dynamo/dynamo/issues/21442" target="_blank" rel="noopener noreferrer">#21442</a>）；分层图片模型请求失败或只返回首层（<a href="https://github.com/ai-dynamo/dynamo/issues/21454" target="_blank" rel="noopener noreferrer">#21454</a> / <a href="https://github.com/ai-dynamo/dynamo/issues/21451" target="_blank" rel="noopener noreferrer">#21451</a>）；权重更新与 LoRA 热切换后 KV connector 缓存残留旧 KV（<a href="https://github.com/ai-dynamo/dynamo/issues/21523" target="_blank" rel="noopener noreferrer">#21523</a>）。</p>
+            <p><strong>讨论进展：</strong>以上 issue 均为本周新开，且多数已有对应修复 PR 进入评审：#21509、#21443、#21455 / #21452、draft #21524。</p>
+            <p><strong>当前结论：</strong>待解决，修复 PR 评审中。</p>
+            <p class="meta-line">来源：<a href="https://github.com/ai-dynamo/dynamo/issues/21505" target="_blank" rel="noopener noreferrer">Issue #21505</a></p>
+          </div>
+
+          <div class="topic">
+            <h3 class="topic-title">Mooncake 共享集群的路由问题</h3>
+            <p><strong>问题/需求：</strong>多模型共享一个 Mooncake 集群时，router 会索引其它模型的 KV 事件（<a href="https://github.com/ai-dynamo/dynamo/issues/21357" target="_blank" rel="noopener noreferrer">#21357</a>）；索引超容量时 HiCache 丢弃全部路由 hint（<a href="https://github.com/ai-dynamo/dynamo/issues/21360" target="_blank" rel="noopener noreferrer">#21360</a>）；事件发布者断连后 hint 残留（<a href="https://github.com/ai-dynamo/dynamo/issues/21422" target="_blank" rel="noopener noreferrer">#21422</a>）。</p>
+            <p><strong>讨论进展：</strong>AllenXu93 同步提交三个修复：#21358（按模型 key 布局隔离）、#21361（超容量时增量淘汰）、#21423（恢复订阅并暴露缓存健康度）。</p>
+            <p><strong>当前结论：</strong>待解决，修复 PR 评审中。</p>
+            <p class="meta-line">来源：<a href="https://github.com/ai-dynamo/dynamo/issues/21357" target="_blank" rel="noopener noreferrer">Issue #21357</a></p>
+          </div>
+
+          <div class="topic">
+            <h3 class="topic-title">Kimi K3 / 认证 recipe 兼容问题</h3>
+            <p><strong>问题/需求：</strong>SGLang 后端对含 <code>uniqueItems</code> 的 JSON schema 报错（<a href="https://github.com/ai-dynamo/dynamo/issues/21363" target="_blank" rel="noopener noreferrer">#21363</a>）；response_format 以 <code>strict=false</code> 求值（<a href="https://github.com/ai-dynamo/dynamo/issues/21435" target="_blank" rel="noopener noreferrer">#21435</a>）；GLM-5.3-Flash 与 Kimi-K3 认证 recipe 的 SGLang worker TCP 上限偏低。</p>
+            <p><strong>讨论进展：</strong>修复 PR #21364、#21436、#21432 均已提交评审。</p>
+            <p><strong>当前结论：</strong>待合并。</p>
+            <p class="meta-line">来源：<a href="https://github.com/ai-dynamo/dynamo/issues/21363" target="_blank" rel="noopener noreferrer">Issue #21363</a></p>
+          </div>
+
+          <div class="topic">
+            <h3 class="topic-title">GCPU 实验后端提案</h3>
+            <p><strong>问题/需求：</strong><a href="https://github.com/ai-dynamo/dynamo/issues/21346" target="_blank" rel="noopener noreferrer">issue #21346</a> 提议接入 GCPU（GPU 常驻推理与 agent 执行，OpenAI 兼容 chat 端点）：Dynamo worker 连接同机部署的 GCPU HTTP 服务，覆盖 chat、工具调用、流式与用量上报，仅注册 chat 面，含 CPU-only 协议测试与文档；初始版本不做 KV-aware 路由。</p>
+            <p><strong>讨论进展：</strong>方向定位为实验性聚合 chat 后端，draft PR <a href="https://github.com/ai-dynamo/dynamo/pull/21347" target="_blank" rel="noopener noreferrer">#21347</a> 已开。</p>
+            <p><strong>当前结论：</strong>提案开放讨论中，属实验集成。</p>
+            <p class="meta-line">来源：<a href="https://github.com/ai-dynamo/dynamo/issues/21346" target="_blank" rel="noopener noreferrer">Issue #21346</a></p>
+          </div>
+
+          <div class="topic">
+            <h3 class="topic-title">frontend-crates CI 提速（Bazel 依赖驱动）</h3>
+            <p><strong>问题/需求：</strong><a href="https://github.com/ai-dynamo/dynamo/issues/21320" target="_blank" rel="noopener noreferrer">issue #21320</a> 指出自 6 月以来 frontend-crates CI 变慢约 5 倍，每次 push 都全量付费；提议用 Bazel 依赖图只重跑受 push 影响的测试，其余走缓存。附图显示 Rust 作业中位数约 33 分钟。</p>
+            <p><strong>讨论进展：</strong>DEP 开题，附实测数据与方案图，等待评审。</p>
+            <p><strong>当前结论：</strong>待讨论。</p>
+            <p class="meta-line">来源：<a href="https://github.com/ai-dynamo/dynamo/issues/21320" target="_blank" rel="noopener noreferrer">Issue #21320</a></p>
+          </div>
+
+          <p class="empty-note" hidden>本周暂无重要进展。</p>
+        </section>
+
+        <!-- 4. 技术与生态动态 -->
+        <section id="ecosystem" class="section">
+          <h2>4. 技术与生态动态</h2>
+          <p class="muted">本节覆盖性能优化、推理框架集成、部署/GPU 调度，以及与 Dynamo 直接相关的外部生态动态。</p>
+
+          <div class="topic">
+            <h3 class="topic-title">DeepSeek-V4.1-Flash GB300 聚合 vLLM recipe</h3>
+            <p><strong>动态内容：</strong><a href="https://github.com/ai-dynamo/dynamo/pull/21521" target="_blank" rel="noopener noreferrer">PR #21521</a> 新增面向 8 卡 GB300 的聚合 vLLM recipe：两个 TP4 worker 跨两个 ARM64 节点，模型 recipe 选择器提供 vLLM → GB300 → Aggregated 路径。并发 144 下实测 55.59 tok/s/user、TTFT 275.71ms，两项 p50 目标达标。</p>
+            <p><strong>影响：</strong>上周合入的是 sidecar 形态的 GB300 recipe，本次补齐聚合 vLLM 形态，GB300 用户获得第二条参考部署路径。PR 评审中。</p>
+            <p class="meta-line">来源：<a href="https://github.com/ai-dynamo/dynamo/pull/21521" target="_blank" rel="noopener noreferrer">PR #21521 feat(recipes): add DeepSeek-V4.1-Flash aggregated GB300 target</a></p>
+          </div>
+
+          <div class="topic">
+            <h3 class="topic-title">TRT-LLM 升级至 v1.4.0rc8 提案</h3>
+            <p><strong>动态内容：</strong>依赖升级机器人提交 <a href="https://github.com/ai-dynamo/dynamo/pull/21315" target="_blank" rel="noopener noreferrer">PR #21315</a>，将 TensorRT-LLM 从 v1.8.0 基线的 v1.4.0rc5 推进到 v1.4.0rc8；合并后 CI 结论为 failure，机器人标注“调查后再合并”。同期 <a href="https://github.com/ai-dynamo/dynamo/pull/21337" target="_blank" rel="noopener noreferrer">#21337</a> 补充 NVL72 MNNVL 上 TRT-LLM 分离部署的文档。</p>
+            <p><strong>影响：</strong>rc8 仍在验证；NVL72 文档帮助该机型用户部署分离式推理。</p>
+            <p class="meta-line">来源：<a href="https://github.com/ai-dynamo/dynamo/pull/21315" target="_blank" rel="noopener noreferrer">PR #21315 chore: bump trtllm to v1.4.0rc8</a></p>
+          </div>
+
+          <div class="topic">
+            <h3 class="topic-title">视频多模态 serving 设计草案集中出现</h3>
+            <p><strong>动态内容：</strong>richardhuo-nv 连续提交 6 个 draft：Frontend 以 OpenAI video jobs 语义暴露 <code>POST /v1/videos</code>（<a href="https://github.com/ai-dynamo/dynamo/pull/21428" target="_blank" rel="noopener noreferrer">#21428</a>）、vLLM-Omni 视频 sidecar（<a href="https://github.com/ai-dynamo/dynamo/pull/21429" target="_blank" rel="noopener noreferrer">#21429</a>）、SGLang / TRT-LLM 进程内 video worker（<a href="https://github.com/ai-dynamo/dynamo/pull/21464" target="_blank" rel="noopener noreferrer">#21464</a> / <a href="https://github.com/ai-dynamo/dynamo/pull/21471" target="_blank" rel="noopener noreferrer">#21471</a>）以及不改动引擎命令行的视频 sidecar（<a href="https://github.com/ai-dynamo/dynamo/pull/21466" target="_blank" rel="noopener noreferrer">#21466</a> / <a href="https://github.com/ai-dynamo/dynamo/pull/21472" target="_blank" rel="noopener noreferrer">#21472</a>）。</p>
+            <p><strong>影响：</strong>均为 draft 阶段，无 API / 行为承诺；显示团队在为视频生成类负载进入 Dynamo 做体系化预研。</p>
+            <p class="meta-line">来源：<a href="https://github.com/ai-dynamo/dynamo/pull/21428" target="_blank" rel="noopener noreferrer">PR #21428 feat(frontend): serve POST /v1/videos as OpenAI video jobs</a></p>
+          </div>
+
+          <div class="topic">
+            <h3 class="topic-title">性能专项：KV 索引器内存与 TRT-LLM 流关闭</h3>
+            <p><strong>动态内容：</strong><a href="https://github.com/ai-dynamo/dynamo/pull/21448" target="_blank" rel="noopener noreferrer">PR #21448</a> 用紧凑混合存储替换 BranchShardedIndexer 的每节点 DashMap / DashSet，降低内存与查找开销，<a href="https://github.com/ai-dynamo/dynamo/pull/21453" target="_blank" rel="noopener noreferrer">#21453</a> 约束 CRTC 边容量余量；<a href="https://github.com/ai-dynamo/dynamo/pull/21380" target="_blank" rel="noopener noreferrer">#21380</a> 将 TRT-LLM 响应流提前到 handler 清理前关闭，每请求节省约 1-6ms。</p>
+            <p><strong>影响：</strong>均评审中；关注 KV 索引器内存占用与 TRT-LLM 尾延迟的用户可跟踪合并进展。</p>
+            <p class="meta-line">来源：<a href="https://github.com/ai-dynamo/dynamo/pull/21448" target="_blank" rel="noopener noreferrer">PR #21448 perf(kv-indexer)</a></p>
+          </div>
+
+          <p class="empty-note" hidden>本周暂无重要进展。</p>
+        </section>
+
+        <!-- 5. 值得关注的后续事项 -->
+        <section id="watch" class="section">
+          <h2>5. 值得关注的后续事项</h2>
+          <ul class="watch-list">
+            <li>
+              <strong>Transport-only EPP DEP</strong>：观察评审结论与 worker dispatch 草案（#21326）走向，可能重塑网关部署路径。
+              <span class="watch-tag">[提案]</span>
+              <a href="https://github.com/ai-dynamo/dynamo/issues/21317" target="_blank" rel="noopener noreferrer">链接</a>
+            </li>
+            <li>
+              <strong>Grove 原位 sidecar 更新</strong>：依赖 Grove PR #1107，关注首个后端（单节点聚合 worker）落地范围。
+              <span class="watch-tag">[开发中]</span>
+              <a href="https://github.com/ai-dynamo/dynamo/pull/21304" target="_blank" rel="noopener noreferrer">链接</a>
+            </li>
+            <li>
+              <strong>TRT-LLM v1.4.0rc8</strong>：CI 失败的调查结果决定其能否进入下一基线。
+              <span class="watch-tag">[版本]</span>
+              <a href="https://github.com/ai-dynamo/dynamo/pull/21315" target="_blank" rel="noopener noreferrer">链接</a>
+            </li>
+            <li>
+              <strong>DeepSeek-V4.1-Flash GB300 聚合 recipe 与视频 serving 草案</strong>：关注合并节奏与视频 API 的最终形态。
+              <span class="watch-tag">[生态]</span>
+              <a href="https://github.com/ai-dynamo/dynamo/pull/21521" target="_blank" rel="noopener noreferrer">链接</a>
+            </li>
+            <li>
+              <strong>Mooncake 路由修复三部曲</strong>：共享集群用户的路由正确性依赖 #21358 / #21361 / #21423 的合并。
+              <span class="watch-tag">[修复]</span>
+              <a href="https://github.com/ai-dynamo/dynamo/pull/21358" target="_blank" rel="noopener noreferrer">链接</a>
+            </li>
+          </ul>
+          <p class="empty-note" hidden>本周暂无重要进展。</p>
+        </section>
+
+      </main>
+    </div>
+  </div>
+
+  <footer class="site-footer">
+    <div class="container footer-inner">
+      <p>Dynamo AI 社区周报 · 统计周期 2026-12-21 ~ 2026-12-27（UTC+8）</p>
+      <p>本报告基于公开信息整理，链接指向原始来源。</p>
+    </div>
+  </footer>
+</body>
+</html>

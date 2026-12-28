@@ -28,3 +28,12 @@ period = "2026-12-14 ~ 2026-12-20"
 generated = "2026-12-21"
 url = "/dynamo/2026-W51.html"
 status = "已发布"
+
+[[reports]]
+week = "2026-W52"
+title = "Dynamo AI 社区周报（2026-W52）"
+summary = "v1.8.0 发布后首周：无新版本标签，SGLang N-2 兼容窗口推进至 1.9，Global Planner 优雅替换 worker 冻结修复与前端流式 token 前缀性能优化（16K token 688ms→79ms）合入；Transport-only EPP、可插拔编码选择、Bazel 依赖驱动 CI 等 DEP 开题；视频多模态 serving 六个 draft 与 DeepSeek-V4.1-Flash GB300 聚合 vLLM recipe 提交。"
+period = "2026-12-21 ~ 2026-12-27"
+generated = "2026-12-28"
+url = "/dynamo/2026-W52.html"
+status = "已发布"
